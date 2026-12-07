@@ -1,13 +1,44 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetaTG</title>
-    <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MetaTG</title>
+  <style>
+    body{font-family:sans-serif;max-width:500px;margin:0 auto;padding:10px;background:#f5f5f5}
+    h3{margin:5px 0 10px;text-align:center}
+    ul{list-style:none;padding:10px;height:70vh;overflow-y:auto;background:#fff;border-radius:10px;border:1px solid #ddd}
+    li{margin-bottom:8px;padding:8px 12px;background:#e3f2fd;border-radius:10px;word-break:break-word}
+    form{display:flex;gap:5px;margin-top:10px}
+    input{flex:1;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:8px}
+    button{padding:12px 16px;font-size:16px;background:#0088cc;color:#fff;border:none;border-radius:8px}
+  </style>
 </head>
 <body>
-    <h1>Добро пожаловать в MetaTG!</h1>
-    <p>Приложение успешно запущено.</p>
+  <h3>MetaTG</h3>
+  <ul id="m"></ul>
+  <form id="f"><input id="i" placeholder="Сообщение..." autocomplete="off"><button>➤</button></form>
+  <script>
+    const s = document.createElement('script');
+    s.src = 'https://cdn.' + 'jsdelivr.net/npm/gun/gun.js';
+    s.onload = () => {
+      const gun = Gun(['https://gun-manhattan.' + 'https://herokuapp.com', 'https://peer.' + 'ooo/gun']);
+      const chat = gun.get('metatg-chat-room-2026');
+      const name = prompt('Ваше имя:') || 'Гость';
+      const m = document.getElementById('m'), f = document.getElementById('f'), i = document.getElementById('i');
+      f.onsubmit = e => {
+        e.preventDefault();
+        if(i.value.trim()){ chat.set({u: name, t: i.value, d: Date.now()}); i.value = ''; }
+      };
+      chat.map().once((data) => {
+        if(data && data.t){
+          const li = document.createElement('li');
+          li.textContent = data.u + ': ' + data.t;
+          m.appendChild(li);
+          m.scrollTop = m.scrollHeight;
+        }
+      });
+    };
+    document.body.appendChild(s);
+  </script>
 </body>
 </html>
