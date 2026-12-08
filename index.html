@@ -3,170 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Telegram Web</title>
+<title>Telegram</title>
 <style>
   :root {
-    --bg: #0e1621;
-    --panel: #17212b;
-    --panel-hover: #202b36;
-    --accent: #5288c1;
-    --msg-out: #2b5278;
-    --msg-in: #182533;
-    --text: #f5f5f5;
-    --sub: #7f91a4;
-    --border: #101921;
-    --glass: rgba(23, 33, 43, 0.9);
+    --bg: #0e1621; --panel: #17212b; --panel-hover: #202b36;
+    --accent: #5288c1; --msg-out: #2b5278; --msg-in: #182533;
+    --text: #f5f5f5; --sub: #7f91a4; --border: #101921;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-  header {
-    background: var(--glass); backdrop-filter: blur(12px);
-    padding: 10px 14px; display: flex; align-items: center; gap: 12px;
-    border-bottom: 1px solid var(--border); z-index: 20; min-height: 56px;
-  }
-  .btn-icon {
-    background: none; border: none; color: var(--sub); font-size: 20px;
-    cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s;
-  }
-  .btn-icon:hover, .btn-icon:active { background: var(--panel-hover); color: #fff; }
+  header { background: var(--panel); padding: 10px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); min-height: 56px; z-index: 20; }
+  .btn-icon { background: none; border: none; color: var(--sub); font-size: 20px; cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .btn-icon:active { background: var(--panel-hover); color: #fff; }
   .header-info { flex: 1; min-width: 0; }
   .header-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .header-sub { font-size: 12px; color: #64b5f6; }
 
+  /* Боковая шторка профиля 1 в 1 как в ТГ */
+  .drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60; }
+  .drawer { width: 280px; height: 100%; background: var(--panel); display: flex; flex-direction: column; animation: slideIn 0.2s ease-out; }
+  @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  .drawer-top { background: linear-gradient(135deg, #2b5278, #17212b); padding: 24px 18px 16px; border-bottom: 1px solid var(--border); }
+  .drawer-ava { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, #4facfe, #00f2fe); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .drawer-name { font-size: 17px; font-weight: 700; }
+  .drawer-user { font-size: 13px; color: #8ab4f8; margin-top: 2px; }
+  .drawer-bio { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 6px; }
+  .drawer-item { padding: 13px 18px; display: flex; align-items: center; gap: 14px; font-size: 15px; cursor: pointer; }
+  .drawer-item:active { background: var(--panel-hover); }
+  .donate-banner { margin: 10px 14px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #f6d365, #fda085); color: #1a1a1a; font-weight: 700; text-align: center; cursor: pointer; font-size: 14px; }
+
   .top-controls { background: var(--panel); border-bottom: 1px solid var(--border); }
   .search-wrap { padding: 8px 12px; }
-  .search-input {
-    width: 100%; background: #242f3d; border: none; border-radius: 20px;
-    padding: 9px 16px; color: #fff; font-size: 14px; outline: none;
-  }
-  .search-input::placeholder { color: var(--sub); }
+  .search-input { width: 100%; background: #242f3d; border: none; border-radius: 20px; padding: 9px 16px; color: #fff; font-size: 14px; outline: none; }
   .folders { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
-  .folders::-webkit-scrollbar { display: none; }
-  .folder-tab {
-    padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--sub);
-    cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: 0.2s;
-  }
+  .folder-tab { padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
   .folder-tab.active { color: #64b5f6; border-bottom-color: #64b5f6; }
 
   #chat-list { flex: 1; overflow-y: auto; }
-  .chat-item {
-    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-    cursor: pointer; transition: 0.15s; border-bottom: 1px solid rgba(255,255,255,0.03);
-  }
-  .chat-item:hover, .chat-item:active { background: var(--panel-hover); }
-  .avatar {
-    width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 19px; color: #fff; position: relative;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  }
-  .online-dot {
-    width: 12px; height: 12px; background: #4caf50; border: 2px solid var(--bg);
-    border-radius: 50%; position: absolute; bottom: 1px; right: 1px;
-  }
+  .chat-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .chat-item:active { background: var(--panel-hover); }
+  .avatar { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; color: #fff; position: relative; }
+  .online-dot { width: 12px; height: 12px; background: #4caf50; border: 2px solid var(--bg); border-radius: 50%; position: absolute; bottom: 1px; right: 1px; }
   .chat-meta { flex: 1; min-width: 0; }
   .chat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .chat-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 5px; }
+  .chat-name { font-weight: 600; font-size: 15px; }
   .chat-time { font-size: 12px; color: var(--sub); }
   .chat-preview { font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
 
-  .fab {
-    position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px;
-    border-radius: 50%; background: linear-gradient(135deg, #64b5f6, #2b5278);
-    border: none; color: #fff; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-    cursor: pointer; z-index: 15; display: flex; align-items: center; justify-content: center;
-  }
+  .fab { position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #64b5f6, #2b5278); border: none; color: #fff; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); cursor: pointer; z-index: 15; }
 
-  #chat-view { display: none; flex-direction: column; flex: 1; height: 100%; background: #0e1621; position: relative; }
-  .pinned-bar {
-    background: var(--panel); padding: 7px 14px; border-bottom: 1px solid var(--border);
-    display: none; align-items: center; justify-content: space-between; font-size: 13px; border-left: 3px solid #64b5f6;
-  }
-  #chat-box {
-    flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
-    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 20px 20px;
-  }
-
-  .msg {
-    max-width: 80%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.4;
-    position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.2); cursor: pointer;
-  }
+  #chat-view { display: none; flex-direction: column; flex: 1; height: 100%; background: #0e1621; }
+  .pinned-bar { background: var(--panel); padding: 7px 14px; border-bottom: 1px solid var(--border); display: none; align-items: center; justify-content: space-between; font-size: 13px; border-left: 3px solid #64b5f6; }
+  #chat-box { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; cursor: pointer; }
   .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
   .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
-  .msg-name { font-size: 12px; font-weight: 600; color: #64b5f6; margin-bottom: 3px; }
+  .msg-sender { font-size: 12px; font-weight: 700; color: #64b5f6; margin-bottom: 2px; }
   .msg-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
   .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
   .reactions { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
   .react-pill { background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
-
-  .spoiler { background: #4a5a6a; color: transparent; border-radius: 4px; padding: 0 4px; transition: 0.2s; user-select: none; }
+  .spoiler { background: #4a5a6a; color: transparent; border-radius: 4px; padding: 0 4px; user-select: none; }
   .spoiler.revealed { background: rgba(255,255,255,0.1); color: inherit; }
-  code { background: rgba(0,0,0,0.3); padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 13px; }
 
-  #gifts {
-    display: none; background: var(--panel); padding: 10px; border-top: 1px solid var(--border);
-    gap: 10px; overflow-x: auto; justify-content: space-around;
-  }
-  .gift-item { font-size: 28px; cursor: pointer; padding: 6px; border-radius: 12px; }
+  #gifts { display: none; background: var(--panel); padding: 10px; border-top: 1px solid var(--border); gap: 10px; justify-content: space-around; }
+  .gift-item { font-size: 28px; cursor: pointer; }
+  .edit-banner { display: none; background: var(--panel); padding: 6px 14px; font-size: 13px; border-top: 1px solid var(--border); justify-content: space-between; color: #64b5f6; }
+  #f { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--border); }
+  #inp { flex: 1; background: #242f3d; border: none; border-radius: 20px; padding: 10px 14px; color: #fff; font-size: 15px; outline: none; }
+  .send-btn { background: #5288c1; color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; }
 
-  .edit-banner {
-    display: none; background: var(--panel); padding: 6px 14px; font-size: 13px;
-    border-top: 1px solid var(--border); justify-content: space-between; align-items: center; color: #64b5f6;
-  }
-  #f {
-    display: flex; align-items: center; gap: 6px; padding: 8px 10px;
-    background: var(--panel); border-top: 1px solid var(--border);
-  }
-  #inp {
-    flex: 1; background: #242f3d; border: none; border-radius: 20px;
-    padding: 10px 14px; color: #fff; font-size: 15px; outline: none;
-  }
-  .send-btn {
-    background: #5288c1; color: #fff; border: none; width: 40px; height: 40px;
-    border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-    z-index: 50; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal {
-    background: var(--panel); width: 100%; max-width: 340px; border-radius: 16px;
-    padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  }
-  .modal h3 { margin-bottom: 12px; font-size: 17px; }
-  .menu-opt {
-    padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 15px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .menu-opt:hover { background: var(--panel-hover); }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: var(--panel); width: 100%; max-width: 340px; border-radius: 16px; padding: 16px; }
+  .menu-opt { padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 15px; display: flex; align-items: center; gap: 10px; }
   .react-bar { display: flex; justify-content: space-around; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; font-size: 22px; }
-  .react-bar span { cursor: pointer; }
 </style>
 </head>
 <body>
 
+<div class="drawer-bg" id="drawer" onclick="if(event.target===this)this.style.display='none'">
+  <div class="drawer">
+    <div class="drawer-top">
+      <div class="drawer-ava" id="prof-ava">Я</div>
+      <div class="drawer-name" id="prof-name">Пользователь</div>
+      <div class="drawer-user" id="prof-user">@username</div>
+      <div class="drawer-bio" id="prof-bio">Нажмите «Мой профиль», чтобы изменить</div>
+    </div>
+    <div class="donate-banner" onclick="openDonate()">💎 Поддержать автора (Донат)</div>
+    <div class="drawer-item" onclick="editProfile()">👤 Мой профиль</div>
+    <div class="drawer-item" onclick="openR('saved','Избранное',false);document.getElementById('drawer').style.display='none'">🔖 Избранное</div>
+    <div class="drawer-item" onclick="createNewChat();document.getElementById('drawer').style.display='none'">👥 Создать чат / канал</div>
+    <div class="drawer-item" onclick="document.getElementById('drawer').style.display='none';openSettings()">⚙️ Настройки и приватность</div>
+  </div>
+</div>
+
 <div id="main-screen" style="display:flex; flex-direction:column; height:100%;">
   <header>
-    <button class="btn-icon" onclick="openSettings()">☰</button>
+    <button class="btn-icon" onclick="openDrawer()">☰</button>
     <div class="header-info"><div class="header-title">Telegram</div></div>
-    <button class="btn-icon" onclick="toggleSecretMode()">🔒</button>
+    <button class="btn-icon" onclick="openDonate()" title="Донат">💎</button>
   </header>
-
   <div class="top-controls">
-    <div class="search-wrap">
-      <input type="text" id="search" class="search-input" placeholder="🔍 Поиск чатов и сообщений..." oninput="renderChats()">
-    </div>
+    <div class="search-wrap"><input type="text" id="search" class="search-input" placeholder="🔍 Поиск чатов и сообщений..." oninput="renderChats()"></div>
     <div class="folders">
       <div class="folder-tab active" onclick="setFolder('all', this)">Все</div>
+      <div class="folder-tab" onclick="setFolder('family', this)">Семья (Онлайн)</div>
       <div class="folder-tab" onclick="setFolder('personal', this)">Личные</div>
-      <div class="folder-tab" onclick="setFolder('channels', this)">Каналы</div>
       <div class="folder-tab" onclick="setFolder('saved', this)">Избранное</div>
     </div>
   </div>
-
   <div id="chat-list"></div>
   <button class="fab" onclick="createNewChat()">✎</button>
 </div><div id="chat-view">
@@ -179,21 +126,27 @@
     <button class="btn-icon" onclick="sendGeo()">📍</button>
     <button class="btn-icon" onclick="toggleTimer()" id="timer-btn">⏱</button>
   </header>
+
   <div class="pinned-bar" id="pinned-bar">
     <span id="pinned-text">📌 Закреп</span>
     <span style="cursor:pointer;" onclick="unpinMsg()">✕</span>
   </div>
+
   <div id="chat-box"></div>
+
   <div id="gifts">
     <span class="gift-item" onclick="send('','','🎁')">🎁</span>
     <span class="gift-item" onclick="send('','','🌹')">🌹</span>
     <span class="gift-item" onclick="send('','','💎')">💎</span>
     <span class="gift-item" onclick="send('','','🚀')">🚀</span>
+    <span class="gift-item" onclick="send('','','🎂')">🎂</span>
   </div>
+
   <div class="edit-banner" id="edit-banner">
     <span>✎ Редактирование</span>
     <span style="cursor:pointer;" onclick="cancelEdit()">✕</span>
   </div>
+
   <form id="f">
     <label class="btn-icon" style="cursor:pointer;">📎<input type="file" id="file" accept="image/*" style="display:none;"></label>
     <button type="button" class="btn-icon" id="gbtn">🎁</button>
@@ -210,6 +163,7 @@
       <span onclick="addReaction('🔥')">🔥</span>
       <span onclick="addReaction('👍')">👍</span>
       <span onclick="addReaction('😂')">😂</span>
+      <span onclick="addReaction('🤯')">🤯</span>
     </div>
     <div class="menu-opt" onclick="startEdit()">✎ Изменить</div>
     <div class="menu-opt" onclick="pinSelected()">📌 Закрепить</div>
@@ -220,7 +174,7 @@
 
 <div class="modal-bg" id="set-modal" onclick="if(event.target===this)closeModals()">
   <div class="modal">
-    <h3>Настройки</h3>
+    <h3 style="margin-bottom:10px;">Настройки и приватность</h3>
     <div class="menu-opt" onclick="toggleHideOnline()">👁 Скрыть онлайн: <b id="st-online">Нет</b></div>
     <div class="menu-opt" onclick="setPasscode()">🔐 Код-пароль</div>
     <div class="menu-opt" style="color:#ff5252;" onclick="clearCache()">🧹 Очистить кэш</div>
@@ -228,73 +182,146 @@
   </div>
 </div>
 
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <script>
-let cur='', curFolder='all', editId=null, selectedMsgId=null, autoDeleteSec=0;
-const defaultChats=[
-  {id:'saved',name:'Избранное',type:'saved',color:'linear-gradient(135deg,#4facfe,#00f2fe)',icon:'🔖',online:false},
-  {id:'u1',name:'Общий чат семьи',type:'personal',color:'linear-gradient(135deg,#ff758c,#ff7eb3)',icon:'👨‍👩‍👧‍👦',online:true}
-];
-function getChats(){try{return JSON.parse(localStorage.getItem('mtg_chats'))||defaultChats;}catch(e){return defaultChats;}}
-function getMsgs(id){try{return JSON.parse(localStorage.getItem('mtg_'+id))||[];}catch(e){return [];}}
-function formatText(t){
-  if(!t)return '';
-  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/\|\|(.*?)\|\|/g,'<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>')
-    .replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>').replace(/`(.*?)`/g,'<code>$1</code>');
+firebase.initializeApp({ databaseURL: "https://firebaseio.com" });
+const db = firebase.database();
+
+let myName = localStorage.getItem('mtg_myname');
+if (!myName) {
+  myName = prompt('Как тебя подписать в чате? (Например: Амир)') || 'Гость';
+  localStorage.setItem('mtg_myname', myName);
 }
-function renderChats(){
-  const list=document.getElementById('chat-list'),q=document.getElementById('search').value.toLowerCase();
-  list.innerHTML='';
-  getChats().forEach(c=>{
-    if(curFolder!=='all'&&c.type!==curFolder)return;
-    const msgs=getMsgs(c.id),last=msgs[msgs.length-1];
-    const lastText=last?(last.gift?'Подарок '+last.gift:last.voice?'🎤 Голосовое':last.img?'🖼 Фото':last.txt):'Нет сообщений';
-    if(q&&!c.name.toLowerCase().includes(q)&&!String(lastText).toLowerCase().includes(q))return;
-    const div=document.createElement('div');div.className='chat-item';
-    div.onclick=()=>openR(c.id,c.name,c.online);
-    div.innerHTML='<div class="avatar" style="background:'+c.color+'">'+c.icon+(c.online?'<div class="online-dot"></div>':'')+'</div>'+
-      '<div class="chat-meta"><div class="chat-row"><div class="chat-name">'+c.name+'</div><div class="chat-time">'+(last&&last.time?last.time:'')+'</div></div>'+
-      '<div class="chat-row"><div class="chat-preview">'+lastText+'</div>'+(msgs.length?'<span class="badge">'+msgs.length+'</span>':'')+'</div></div>';
+
+let cur = '', curFolder = 'all', editId = null, selectedMsgId = null, autoDeleteSec = 0, cloudMsgs = [];
+
+const defaultChats = [
+  { id: 'family_main', name: 'Общий чат семьи', type: 'family', color: 'linear-gradient(135deg,#ff758c,#ff7eb3)', icon: '👨‍👩‍👧‍👦', online: true, cloud: true },
+  { id: 'saved', name: 'Избранное', type: 'saved', color: 'linear-gradient(135deg,#4facfe,#00f2fe)', icon: '🔖', online: false, cloud: false }
+];
+
+function getChats() {
+  try { return JSON.parse(localStorage.getItem('mtg_chats')) || defaultChats; } catch(e) { return defaultChats; }
+}
+function getMsgs(id) {
+  if (id === 'family_main') return cloudMsgs;
+  try { return JSON.parse(localStorage.getItem('mtg_' + id)) || []; } catch(e) { return []; }
+}
+
+db.ref('chats/family_main').on('value', snap => {
+  const val = snap.val();
+  cloudMsgs = val ? Object.keys(val).map(k => Object.assign({ fbKey: k }, val[k])) : [];
+  if (cur === 'family_main') renderMessages();
+  else renderChats();
+});
+
+function formatText(t) {
+  if (!t) return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\|\|(.*?)\|\|/g, '<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>')
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\*(.*?)\*/g, '<i>$1</i>').replace(/`(.*?)`/g, '<code>$1</code>');
+}
+
+function renderChats() {
+  const list = document.getElementById('chat-list');
+  const q = document.getElementById('search').value.toLowerCase();
+  list.innerHTML = '';
+  getChats().forEach(c => {
+    if (curFolder !== 'all' && c.type !== curFolder) return;
+    const msgs = getMsgs(c.id), last = msgs[msgs.length - 1];
+    const lastText = last ? ((last.sender && c.cloud ? last.sender + ': ' : '') + (last.gift ? 'Подарок ' + last.gift : last.voice ? '🎤 Голосовое' : last.img ? '🖼 Фото' : last.txt)) : 'Напишите первое сообщение...';
+    if (q && !c.name.toLowerCase().includes(q) && !String(lastText).toLowerCase().includes(q)) return;
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    div.onclick = () => openR(c.id, c.name, c.online);
+    div.innerHTML = '<div class="avatar" style="background:' + c.color + '">' + c.icon + (c.online ? '<div class="online-dot"></div>' : '') + '</div>' +
+      '<div class="chat-meta"><div class="chat-row"><div class="chat-name">' + c.name + '</div><div class="chat-time">' + (last && last.time ? last.time : '') + '</div></div>' +
+      '<div class="chat-row"><div class="chat-preview">' + lastText + '</div>' + (msgs.length ? '<span class="badge">' + msgs.length + '</span>' : '') + '</div></div>';
     list.appendChild(div);
   });
 }
-function setFolder(f,el){curFolder=f;document.querySelectorAll('.folder-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderChats();}
-function openR(id,title,online){
-  cur=id;document.getElementById('main-screen').style.display='none';document.getElementById('chat-view').style.display='flex';
-  document.getElementById('chat-title').innerText=title;
-  document.getElementById('chat-status').innerText=id==='saved'?'облако':(online&&localStorage.getItem('mtg_hide_online')!=='1'?'в сети':'был(а) недавно');
+
+function setFolder(f, el) { curFolder = f; document.querySelectorAll('.folder-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderChats(); }
+
+function openR(id, title, online) {
+  cur = id;
+  document.getElementById('main-screen').style.display = 'none';
+  document.getElementById('chat-view').style.display = 'flex';
+  document.getElementById('chat-title').innerText = title;
+  document.getElementById('chat-status').innerText = id === 'family_main' ? 'онлайн-чат (Firebase)' : (id === 'saved' ? 'облако' : 'в сети');
   renderMessages();
 }
-document.getElementById('back').onclick=()=>{cur='';cancelEdit();document.getElementById('chat-view').style.display='none';document.getElementById('main-screen').style.display='flex';document.getElementById('gifts').style.display='none';renderChats();};
-function renderMessages(){
-  const box=document.getElementById('chat-box'),local=getMsgs(cur),pin=localStorage.getItem('mtg_pin_'+cur),pinBar=document.getElementById('pinned-bar');
-  if(pin){pinBar.style.display='flex';document.getElementById('pinned-text').innerText='📌 '+pin;}else{pinBar.style.display='none';}
-  box.innerHTML='';
-  local.forEach(m=>{
-    const d=document.createElement('div');d.className='msg '+(m.in?'in':'out');
-    d.onclick=(e)=>{if(e.target.classList.contains('spoiler')||e.target.tagName==='BUTTON')return;selectedMsgId=m.id;document.getElementById('msg-modal').style.display='flex';};
-    let content=m.gift?'<div style="font-size:44px;text-align:center;">'+m.gift+'</div>':m.voice?'<div>🎤 Голосовое <button onclick="alert(\'Расшифровка: Голосовое\')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;">->A</button></div>':'<div>'+formatText(m.txt)+'</div>';
-    if(m.img)content+='<img src="'+m.img+'" class="msg-img">';
-    let rHtml=(m.reacts&&m.reacts.length)?'<div class="reactions">'+m.reacts.map(r=>'<span class="react-pill">'+r+'</span>').join('')+'</div>':'';
-    d.innerHTML=content+rHtml+'<div class="msg-footer">'+(m.timer?'⏱ ':'')+(m.edited?'изм. ':'')+(m.time||'')+' ✓✓</div>';
+
+document.getElementById('back').onclick = () => {
+  cur = ''; cancelEdit();
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('main-screen').style.display = 'flex';
+  document.getElementById('gifts').style.display = 'none';
+  renderChats();
+};
+
+function renderMessages() {
+  const box = document.getElementById('chat-box'), local = getMsgs(cur), pin = localStorage.getItem('mtg_pin_' + cur), pinBar = document.getElementById('pinned-bar');
+  if (pin) { pinBar.style.display = 'flex'; document.getElementById('pinned-text').innerText = '📌 ' + pin; } else { pinBar.style.display = 'none'; }
+  box.innerHTML = '';
+  local.forEach(m => {
+    const isMe = (m.sender === myName) || (!m.sender && !m.in);
+    const d = document.createElement('div');
+    d.className = 'msg ' + (isMe ? 'out' : 'in');
+    d.onclick = (e) => {
+      if (e.target.classList.contains('spoiler') || e.target.tagName === 'BUTTON') return;
+      selectedMsgId = m.fbKey || m.id;
+      document.getElementById('msg-modal').style.display = 'flex';
+    };
+    let content = m.gift ? '<div style="font-size:44px;text-align:center;">' + m.gift + '</div>' : m.voice ? '<div>🎤 Голосовое <button onclick="alert(\'Расшифровка: Голосовое сообщение\')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;">->A</button></div>' : '<div>' + formatText(m.txt) + '</div>';
+    if (m.img) content += '<img src="' + m.img + '" class="msg-img">';
+    let rHtml = (m.reacts && m.reacts.length) ? '<div class="reactions">' + m.reacts.map(r => '<span class="react-pill">' + r + '</span>').join('') + '</div>' : '';
+    d.innerHTML = (!isMe && m.sender ? '<div class="msg-sender">' + m.sender + '</div>' : '') +
+      content + rHtml + '<div class="msg-footer">' + (m.timer ? '⏱ ' : '') + (m.edited ? 'изм. ' : '') + (m.time || '') + (isMe ? ' ✓✓' : '') + '</div>';
     box.appendChild(d);
   });
-  box.scrollTop=box.scrollHeight;
+  box.scrollTop = box.scrollHeight;
 }
-function send(txt,img,gift,voice){
-  img=img||'';gift=gift||'';voice=!!voice;if(!cur||(!txt&&!img&&!gift&&!voice))return;
-  let local=getMsgs(cur),now=new Date(),timeStr=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  if(editId){local=local.map(m=>String(m.id)===String(editId)?Object.assign({},m,{txt:txt,edited:true}):m);cancelEdit();}
-  else{
-    const msgId=String(Date.now())+'_'+Math.floor(Math.random()*10000);
-    local.push({id:msgId,txt:txt,img:img,gift:gift,voice:voice,time:timeStr,timer:autoDeleteSec>0,reacts:[]});
-    if(autoDeleteSec>0){const cId=cur;setTimeout(()=>{localStorage.setItem('mtg_'+cId,JSON.stringify(getMsgs(cId).filter(x=>String(x.id)!==String(msgId))));if(cur===cId)renderMessages();},autoDeleteSec*1000);}
+
+function send(txt, img, gift, voice) {
+  img = img || ''; gift = gift || ''; voice = !!voice;
+  if (!cur || (!txt && !img && !gift && !voice)) return;
+  const now = new Date(), timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+  if (cur === 'family_main') {
+    if (editId) {
+      db.ref('chats/family_main/' + editId).update({ txt: txt, edited: true });
+      cancelEdit();
+    } else {
+      const ref = db.ref('chats/family_main').push({ sender: myName, txt: txt, img: img, gift: gift, voice: voice, time: timeStr, timer: autoDeleteSec > 0, reacts: [] });
+      if (autoDeleteSec > 0) setTimeout(() => ref.remove(), autoDeleteSec * 1000);
+    }
+    document.getElementById('inp').value = '';
+    return;
   }
-  localStorage.setItem('mtg_'+cur,JSON.stringify(local));document.getElementById('inp').value='';renderMessages();
-}
-document.getElementById('f').onsubmit=(e)=>{e.preventDefault();send(document.getElementById('inp').value.trim());};
-document.getElementById('gbtn').onclick=()=>{const g=document.getElementById('gifts');g.style.display=g.style.display==='flex'?'none':'flex';};
-  
+
+  let local = getMsgs(cur);
+  if (editId) {
+    local = local.map(m => String(m.id) === String(editId) ? Object.assign({}, m, { txt: txt, edited: true }) : m);
+    cancelEdit();
+  } else {
+    const msgId = String(Date.now()) + '_' + Math.floor(Math.random() * 10000);
+    local.push({ id: msgId, sender: myName, txt: txt, img: img, gift: gift, voice: voice, time: timeStr, timer: autoDeleteSec > 0, reacts: [] });
+    if (autoDeleteSec > 0) {
+      const cId = cur;
+      setTimeout(() => { localStorage.setItem('mtg_' + cId, JSON.stringify(getMsgs(cId).filter(x => String(x.id) !== String(msgId)))); if (cur === cId) renderMessages(); }, autoDeleteSec * 1000);
+    }
+  }document.getElementById('f').onsubmit = (e) => {
+  e.preventDefault();
+  send(document.getElementById('inp').value.trim());
+};
+
+document.getElementById('gbtn').onclick = () => {
+  const g = document.getElementById('gifts');
+  g.style.display = g.style.display === 'flex' ? 'none' : 'flex';
+};
+
 document.getElementById('file').onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -313,20 +340,40 @@ function toggleTimer() {
 }
 
 function addReaction(emoji) {
-  let local = getMsgs(cur).map(m => {
-    if (String(m.id) === String(selectedMsgId)) {
-      const reacts = Array.isArray(m.reacts) ? m.reacts : [];
-      if (!reacts.includes(emoji)) reacts.push(emoji);
-      return Object.assign({}, m, { reacts: reacts });
-    }
-    return m;
-  });
-  localStorage.setItem('mtg_' + cur, JSON.stringify(local));
+  if (cur === 'family_main') {
+    db.ref('chats/family_main/' + selectedMsgId + '/reacts').once('value', snap => {
+      const r = snap.val() || [];
+      if (!r.includes(emoji)) r.push(emoji);
+      db.ref('chats/family_main/' + selectedMsgId + '/reacts').set(r);
+    });
+  } else {
+    let local = getMsgs(cur).map(m => {
+      if (String(m.id) === String(selectedMsgId)) {
+        const reacts = Array.isArray(m.reacts) ? m.reacts : [];
+        if (!reacts.includes(emoji)) reacts.push(emoji);
+        return Object.assign({}, m, { reacts: reacts });
+      }
+      return m;
+    });
+    localStorage.setItem('mtg_' + cur, JSON.stringify(local));
+    renderMessages();
+  }
   closeModals();
-  renderMessages();
 }
 
 function startEdit() {
+  if (cur === 'family_main') {
+    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
+      const msg = snap.val();
+      if (!msg || !msg.txt) return closeModals();
+      editId = selectedMsgId;
+      document.getElementById('inp').value = msg.txt;
+      document.getElementById('inp').focus();
+      document.getElementById('edit-banner').style.display = 'flex';
+      closeModals();
+    });
+    return;
+  }
   const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
   if (!msg || !msg.txt) return closeModals();
   editId = msg.id;
@@ -343,6 +390,11 @@ function cancelEdit() {
 }
 
 function deleteSelected() {
+  if (cur === 'family_main') {
+    db.ref('chats/family_main/' + selectedMsgId).remove();
+    closeModals();
+    return;
+  }
   let local = getMsgs(cur).filter(m => String(m.id) !== String(selectedMsgId));
   localStorage.setItem('mtg_' + cur, JSON.stringify(local));
   closeModals();
@@ -350,6 +402,14 @@ function deleteSelected() {
 }
 
 function pinSelected() {
+  if (cur === 'family_main') {
+    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
+      const msg = snap.val();
+      if (msg) db.ref('pins/family_main').set(msg.txt || 'Медиафайл');
+      closeModals();
+    });
+    return;
+  }
   const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
   if (msg) localStorage.setItem('mtg_pin_' + cur, msg.txt || 'Медиафайл');
   closeModals();
@@ -357,11 +417,20 @@ function pinSelected() {
 }
 
 function unpinMsg() {
+  if (cur === 'family_main') { db.ref('pins/family_main').remove(); return; }
   localStorage.removeItem('mtg_pin_' + cur);
   renderMessages();
 }
 
 function translateSelected() {
+  if (cur === 'family_main') {
+    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
+      const msg = snap.val();
+      closeModals();
+      if (msg && msg.txt) alert('🌐 Перевод: ' + msg.txt);
+    });
+    return;
+  }
   const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
   closeModals();
   if (msg && msg.txt) alert('🌐 Перевод: ' + msg.txt);
@@ -373,15 +442,36 @@ function createNewChat() {
   const isChannel = confirm('Сделать каналом? (ОК — Канал, Отмена — Личный чат)');
   const chats = getChats();
   chats.push({
-    id: 'c_' + Date.now(),
-    name: name,
-    type: isChannel ? 'channels' : 'personal',
-    color: 'linear-gradient(135deg,#667eea,#764ba2)',
-    icon: name[0].toUpperCase(),
-    online: !isChannel
+    id: 'c_' + Date.now(), name: name, type: isChannel ? 'channels' : 'personal',
+    color: 'linear-gradient(135deg,#667eea,#764ba2)', icon: name[0].toUpperCase(), online: !isChannel
   });
   localStorage.setItem('mtg_chats', JSON.stringify(chats));
   renderChats();
+}
+
+function openDrawer() {
+  document.getElementById('prof-name').innerText = myName;
+  document.getElementById('prof-ava').innerText = myName[0].toUpperCase();
+  document.getElementById('prof-user').innerText = localStorage.getItem('mtg_user') || '@family';
+  document.getElementById('prof-bio').innerText = localStorage.getItem('mtg_bio') || 'В сети';
+  document.getElementById('drawer').style.display = 'flex';
+}
+
+function editProfile() {
+  const n = prompt('Ваше имя:', myName);
+  if (n) { myName = n; localStorage.setItem('mtg_name', n); }
+  const u = prompt('Ваш @юзернейм:', localStorage.getItem('mtg_user') || '@family');
+  if (u) localStorage.setItem('mtg_user', u);
+  const b = prompt('О себе:', localStorage.getItem('mtg_bio') || 'На связи');
+  if (b) localStorage.setItem('mtg_bio', b);
+  openDrawer();
+}
+
+function openDonate() {
+  const link = localStorage.getItem('mtg_donate') || '';
+  if (link) { window.open(link, '_blank'); return; }
+  const newLink = prompt('Вставьте вашу ссылку на донат (DonationAlerts / Boosty), чтобы она открывалась при нажатии:');
+  if (newLink) { localStorage.setItem('mtg_donate', newLink); alert('Ссылка на донат сохранена!'); }
 }
 
 function openSettings() {
@@ -390,29 +480,23 @@ function openSettings() {
 }
 
 function toggleHideOnline() {
-  const val = localStorage.getItem('mtg_hide_online') === '1' ? '0' : '1';
-  localStorage.setItem('mtg_hide_online', val);
+  localStorage.setItem('mtg_hide_online', localStorage.getItem('mtg_hide_online') === '1' ? '0' : '1');
   openSettings();
 }
 
 function setPasscode() {
-  const code = prompt('Введите 4-значный код-пароль (пусто — удалить):');
+  const code = prompt('4-значный код-пароль (пусто — удалить):');
   if (code) localStorage.setItem('mtg_pass', code);
   else localStorage.removeItem('mtg_pass');
   alert(code ? 'Код-пароль установлен!' : 'Код-пароль удалён');
 }
 
 function clearCache() {
-  if (confirm('Удалить все сообщения?')) {
+  if (confirm('Удалить локальные сообщения?')) {
     localStorage.clear();
     closeModals();
     renderChats();
   }
-}
-  
-
-function toggleSecretMode() {
-  alert('🔒 Сквозное шифрование активно. Используйте ⏱ в чате для автоудаления.');
 }
 
 function closeModals() {
@@ -422,10 +506,12 @@ function closeModals() {
 const savedPass = localStorage.getItem('mtg_pass');
 if (savedPass) {
   const entered = prompt('🔐 Введите код-пароль:');
-  if (entered !== savedPass) document.body.innerHTML = '⛔ Неверный код-пароль';
+  if (entered !== savedPass) document.body.innerHTML = '<h2 style="padding:20px">⛔ Неверный код-пароль</h2>';
 }
 
 renderChats();
 </script>
 </body>
 </html>
+
+  
