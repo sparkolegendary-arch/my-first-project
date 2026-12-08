@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0e1621">
-<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>MetaTG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -51,7 +52,7 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
 </head>
 <body>
 <div id="auth">
-  <h1 style="color:#2b85e4;margin-bottom:8px;font-size:28px">MetaTG</h1>
+  <h1 id="auth-title" style="color:#2b85e4;margin-bottom:8px;font-size:28px">MetaTG</h1>
   <input id="l" class="inp" placeholder="Никнейм">
   <input id="p" type="password" class="inp" placeholder="Пароль (для админа)">
   <button id="go" class="btn-p">Войти</button>
@@ -83,15 +84,19 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
   </form>
 </div>
 <script>
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  var APP_NAME = 'MetaTG';
+document.title = APP_NAME;
+document.getElementById('auth-title').textContent = APP_NAME;
+document.getElementById('title').textContent = APP_NAME;
+
 var GIFTS={
   crown:{name:'Корона Императора',cost:50,rarity:'ЛЕГЕНДАРНЫЙ',svg:'<svg viewBox="0 0 120 120"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff176"/><stop offset="50%" stop-color="#ffb300"/><stop offset="100%" stop-color="#e65100"/></linearGradient></defs><path d="M18 85L12 38l26 20L60 22l22 36 26-20-6 47z" fill="url(#g1)" stroke="#ffe082" stroke-width="2.5"/><rect x="18" y="85" width="84" height="14" rx="5" fill="#ff8f00"/><circle cx="60" cy="64" r="9" fill="#ff1744" stroke="#fff" stroke-width="1.5"/><circle cx="34" cy="70" r="5" fill="#00e5ff"/><circle cx="86" cy="70" r="5" fill="#00e5ff"/></svg>'},
   rocket:{name:'Звёздный Шаттл',cost:30,rarity:'ЭПИЧЕСКИЙ',svg:'<svg viewBox="0 0 120 120"><path d="M48 88Q60 118 72 88z" fill="#ff6d00"/><path d="M35 72L18 88l20-2zm50 0l17 16-20-2z" fill="#e53935"/><path d="M60 14c22 18 24 50 18 72H42c-6-22-4-54 18-72z" fill="#eceff1"/><circle cx="60" cy="54" r="12" fill="#29b6f6" stroke="#37474f" stroke-width="3"/></svg>'},
   diamond:{name:'Кристалл Вечности',cost:40,rarity:'МИФИЧЕСКИЙ',svg:'<svg viewBox="0 0 120 120"><polygon points="35,25 85,25 106,50 60,102 14,50" fill="#00e5ff" stroke="#84ffff" stroke-width="2"/><polygon points="35,25 85,25 60,50" fill="#fff" opacity="0.55"/><polygon points="60,50 106,50 60,102" fill="#00838f" opacity="0.6"/></svg>'},
   bear:{name:'Плюшевый Мишка',cost:15,rarity:'РЕДКИЙ',svg:'<svg viewBox="0 0 120 120"><circle cx="34" cy="34" r="14" fill="#8d6e63"/><circle cx="86" cy="34" r="14" fill="#8d6e63"/><ellipse cx="60" cy="84" rx="28" ry="24" fill="#8d6e63"/><circle cx="60" cy="52" r="26" fill="#a1887f"/><ellipse cx="60" cy="58" rx="11" ry="8" fill="#ffe0b2"/><circle cx="60" cy="55" r="4" fill="#3e2723"/><circle cx="50" cy="46" r="3" fill="#111"/><circle cx="70" cy="46" r="3" fill="#111"/><path d="M52 78l8 7 8-7c4-4-3-8-8-3-5-5-12-1-8 3z" fill="#ff1744"/></svg>'}
 };
-var name='',adm=false,stars=100,cur='',seen={};
-var rooms=[{id:'gen',t:'Основной чат',type:'grp'},{id:'news',t:'Новости MetaTG',type:'chan'},{id:'flood',t:'Флудилка',type:'grp'}];
+var name='',adm=false,stars=0,cur='',seen={};
+var rooms=[{id:'gen',t:'Основной чат',type:'grp'},{id:'news',t:'Новости '+APP_NAME,type:'chan'},{id:'flood',t:'Флудилка',type:'grp'}];
 function ub(){document.getElementById('bal').textContent='⭐ '+(adm?'∞':stars);}
 var giftsBox=document.getElementById('gifts');
 Object.keys(GIFTS).forEach(function(k){
@@ -111,7 +116,7 @@ if(saved&&saved.name)startApp(saved.name,saved.adm,saved.stars);
 document.getElementById('go').onclick=function(){
   var lv=document.getElementById('l').value.trim(),pv=document.getElementById('p').value.trim();
   if(!lv)return alert('Введите ник!');
-  var a=false,s=100;if(lv==='Админ👑'&&pv==='Boss7799'){a=true;s='∞';}
+  var a=false,s=0;if(lv==='Админ👑'&&pv==='Boss7799'){a=true;s='∞';}
   localStorage.setItem('mtg_user',JSON.stringify({name:lv,adm:a,stars:s}));startApp(lv,a,s);
 };
 document.getElementById('logout').onclick=function(){localStorage.removeItem('mtg_user');location.reload();};
@@ -145,7 +150,7 @@ function openR(id,t){
 document.getElementById('back').onclick=function(){
   cur='';document.getElementById('chat-list').style.display='flex';document.getElementById('tabs').style.display='flex';
   document.getElementById('chat-box').style.display='none';document.getElementById('f').style.display='none';
-  document.getElementById('gifts').style.display='none';document.getElementById('back').style.display='none';document.getElementById('title').textContent='MetaTG';
+  document.getElementById('gifts').style.display='none';document.getElementById('back').style.display='none';document.getElementById('title').textContent=APP_NAME;
 };
 function send(txt,img,gift){
   img=img||'';gift=gift||'';
