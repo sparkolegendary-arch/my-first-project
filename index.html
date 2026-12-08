@@ -1,109 +1,129 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <title>MetaTG</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0e1621;color:#fff;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;overflow:hidden}
-    #login{position:fixed;inset:0;background:#0e1621;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+    body{font-family:sans-serif;background:#0e1621;color:#fff;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;overflow:hidden}
+    .scr{position:fixed;inset:0;background:#0e1621;z-index:90;display:flex;flex-direction:column;max-width:600px;margin:0 auto}
+    #login{z-index:99;align-items:center;justify-content:center;padding:20px;gap:12px}
     #login input,#login button{width:100%;max-width:300px;padding:12px;border-radius:10px;font-size:16px;border:none;outline:none}
     #login input{background:#17212b;color:#fff;border:1px solid #2b5278}
     #login button{background:#2aabee;color:#fff;font-weight:bold}
-    header{background:#17212b;padding:10px 15px;display:flex;align-items:center;border-bottom:1px solid #0b121a}
+    header{background:#17212b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #0b121a}
     .info{display:flex;align-items:center;gap:10px}
-    .ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#229ed9);display:flex;align-items:center;justify-content:center;font-weight:bold}
-    .title h4{font-size:16px}.title span{font-size:12px;color:#6c7883}
+    .ava{width:38px;height:38px;border-radius:50%;background:#2aabee;display:flex;align-items:center;justify-content:center;font-weight:bold}
+    .badge{background:#242f3d;color:#f5a623;padding:5px 10px;border-radius:12px;font-size:13px;font-weight:bold}
+    .back{background:none;border:none;color:#2aabee;font-size:22px;padding:0 5px}
+    #rooms{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+    .rc{background:#17212b;padding:12px;border-radius:12px;display:flex;align-items:center;gap:12px;border:1px solid #1f2c3a}
+    .add{margin:12px;padding:13px;border-radius:12px;border:none;background:#2aabee;color:#fff;font-size:16px;font-weight:bold}
     ul{flex:1;list-style:none;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-    li{max-width:80%;padding:8px 12px;border-radius:14px;font-size:15px;line-height:1.35;word-break:break-word}
-    .other{align-self:flex-start;background:#182533;border-bottom-left-radius:4px}
-    .me{align-self:flex-end;background:#2b5278;border-bottom-right-radius:4px}
-    .top{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:12px;font-weight:bold;color:#6ab2f2}
-    .adm{background:#f5a623;color:#000;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800}
-    .kick{background:#e53935;color:#fff;border:none;padding:2px 5px;border-radius:4px;font-size:10px;margin-left:auto}
+    li{max-width:82%;padding:8px 12px;border-radius:14px;font-size:15px;word-break:break-word}
+    .other{align-self:flex-start;background:#182533}.me{align-self:flex-end;background:#2b5278}
+    .top{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:12px;font-weight:bold;color:#6ab2f2}
+    .adm{background:#f5a623;color:#000;padding:1px 5px;border-radius:4px;font-size:10px}
+    .kick{background:#e53935;color:#fff;border:none;padding:2px 5px;border-radius:4px;font-size:10px}
+    .give{background:#f5a623;color:#000;border:none;padding:2px 5px;border-radius:4px;font-size:10px;font-weight:bold}
     .time{font-size:10px;color:#8a99a8;text-align:right;margin-top:3px}
-    li img{max-width:100%;border-radius:8px;margin-top:4px;display:block}
-    .stk{font-size:64px;line-height:1.1}
-    .vid{width:200px;height:200px;border-radius:50%;object-fit:cover;border:3px solid #2aabee;margin-top:4px;display:block}
-    #stks{display:none;background:#17212b;padding:10px;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:30px}
-    form{background:#17212b;padding:8px 10px;display:flex;gap:6px;align-items:center}
-    input[type=text]{flex:1;background:#242f3d;border:none;color:#fff;padding:10px 14px;border-radius:20px;font-size:15px;outline:none;min-width:0}
-    .btn{width:38px;height:38px;border-radius:50%;border:none;background:#242f3d;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .send{background:#2aabee}.rec{background:#e53935!important}
+    li img{max-width:100%;border-radius:8px;margin-top:4px}
+    .stk{font-size:60px;line-height:1.1}
+    .vid{width:200px;height:200px;border-radius:50%;object-fit:cover;border:3px solid #2aabee;margin-top:4px;transform:scaleX(-1)}
+    .gc{background:#1c354d;border:1px solid #f5a623;border-radius:12px;padding:10px;text-align:center;margin-top:4px}
+    .panel{display:none;background:#17212b;padding:10px;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:28px}
+    #gifts{grid-template-columns:repeat(3,1fr);font-size:12px}
+    .gi{background:#242f3d;padding:8px;border-radius:10px}
+    form{background:#17212b;padding:8px;display:flex;gap:5px;align-items:center}
+    input[type=text]{flex:1;background:#242f3d;border:none;color:#fff;padding:10px;border-radius:20px;font-size:15px;outline:none;min-width:0}
+    .btn{width:36px;height:36px;border-radius:50%;border:none;background:#242f3d;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #ov{position:fixed;inset:0;background:rgba(14,22,33,0.95);z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+    #pv{width:240px;height:240px;border-radius:50%;object-fit:cover;border:4px solid #e53935;transform:scaleX(-1)}
   </style>
 </head>
 <body>
-  <div id="login">
+  <div id="login" class="scr">
     <h2 style="color:#2aabee">MetaTG</h2>
-    <input id="uName" placeholder="Ваше имя">
-    <input id="uPass" placeholder="Пароль от чата">
-    <button id="join">Войти</button>
+    <input id="uN" placeholder="Ваше имя">
+    <input id="uP" placeholder="Пароль входа">
+    <button id="jn">Войти</button>
+  </div>
+  <div id="hub" class="scr" style="display:none">
+    <header><div class="info"><div class="ava">M</div><div><h4>MetaTG • Чаты</h4><span id="hs" style="font-size:12px;color:#6c7883">в сети</span></div></div><div class="badge" id="b1">⭐ 0</div></header>
+    <div id="rooms"></div>
+    <button class="add" id="nr">+ Создать новую группу</button>
+  </div>
+  <div id="ov">
+    <div style="color:#e53935;font-weight:bold">● Запись кружка...</div>
+    <video id="pv" autoplay muted playsinline></video>
+    <div style="display:flex;gap:20px"><button id="cv" style="padding:12px 24px;border-radius:20px;border:none;background:#242f3d;color:#fff">Отмена</button><button id="sv" style="padding:12px 24px;border-radius:20px;border:none;background:#2aabee;color:#fff;font-weight:bold">Отправить</button></div>
   </div>
   <header>
-    <div class="info"><div class="ava">M</div><div class="title"><h4>MetaTG</h4><span id="st">в сети • закрытый чат</span></div></div>
+    <div class="info"><button class="back" id="bk">←</button><div class="ava" id="ra">M</div><div><h4 id="rt">Чат</h4><span id="st" style="font-size:12px;color:#6c7883">в сети</span></div></div>
+    <div class="badge" id="b2">⭐ 0</div>
   </header>
   <ul id="m"></ul>
-  <div id="stks"><span>🔥</span><span>👑</span><span>😂</span><span>❤️</span><span>🚀</span><span>😎</span><span>😭</span><span>👍</span><span>💀</span><span>🤡</span></div>
+  <div id="stks" class="panel"><span>🔥</span><span>👑</span><span>😂</span><span>❤️</span><span>🚀</span><span>😎</span><span>😭</span><span>👍</span><span>💀</span><span>🤡</span></div>
+  <div id="gifts" class="panel">
+    <div class="gi" data-g="💎" data-c="100"><div style="font-size:26px">💎</div>Алмаз 100⭐</div>
+    <div class="gi" data-g="👑" data-c="50"><div style="font-size:26px">👑</div>Корона 50⭐</div>
+    <div class="gi" data-g="🚀" data-c="30"><div style="font-size:26px">🚀</div>Ракета 30⭐</div>
+    <div class="gi" data-g="🧸" data-c="15"><div style="font-size:26px">🧸</div>Мишка 15⭐</div>
+    <div class="gi" data-g="🎂" data-c="20"><div style="font-size:26px">🎂</div>Торт 20⭐</div>
+    <div class="gi" data-g="🏆" data-c="40"><div style="font-size:26px">🏆</div>Кубок 40⭐</div>
+  </div>
   <form id="f">
     <button type="button" class="btn" id="sb">😊</button>
+    <button type="button" class="btn" id="gb">🎁</button>
     <label class="btn">📎<input type="file" id="im" accept="image/*" hidden></label>
     <input type="text" id="i" placeholder="Сообщение" autocomplete="off">
     <button type="button" class="btn" id="vb">🎥</button>
-    <button type="submit" class="btn send">➤</button>
+    <button type="submit" class="btn" style="background:#2aabee">➤</button>
   </form>
   <script>
-    const h='https:/',s=document.createElement('script');
-    s.src=[h,'cdn.jsdelivr.net','npm','gun','gun.js'].join('/');
+    const s=document.createElement('script');
+    s.src='https://jsdelivr.net';
     s.onload=()=>{
-      const gun=Gun([[h,'https://herokuapp.com','gun'].join('/')]);
-      const room=gun.get('metatg-closed-v6-secret'),chat=room.get('msg'),bans=room.get('ban');
-      let name='',isAdm=false,bSet=new Set();
-      bans.map().on((v,k)=>{if(v){bSet.add(k);if(name&&k===name){alert('Вас кикнул админ!');location.reload()}}});
-      document.getElementById('join').onclick=()=>{
-        const n=document.getElementById('uName').value.trim(),p=document.getElementById('uPass').value.trim();
-        if(!n)return alert('Введите имя');if(bSet.has(n))return alert('Вы забанены');
-        if(p==='Boss7799')isAdm=true;else if(p!=='Mtg2026')return alert('Неверный пароль');
-        name=n;document.getElementById('login').style.display='none';
-        if(isAdm)document.getElementById('st').textContent='в сети • Вы Админ 👑';
-      };
-      const m=document.getElementById('m'),i=document.getElementById('i'),sp=document.getElementById('stks');
-      const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-      document.getElementById('f').onsubmit=e=>{e.preventDefault();if(name&&i.value.trim()){chat.set({u:name,a:isAdm,t:i.value.trim(),tm:now()});i.value=''}};
-      document.getElementById('sb').onclick=()=>{sp.style.display=sp.style.display==='grid'?'none':'grid'};
-      sp.querySelectorAll('span').forEach(x=>x.onclick=()=>{if(name){chat.set({u:name,a:isAdm,s:x.textContent,tm:now()});sp.style.display='none'}});
-      document.getElementById('im').onchange=e=>{
-        const f=e.target.files[0];if(!f||!name)return;const r=new FileReader();
-        r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,450/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);chat.set({u:name,a:isAdm,p:c.toDataURL('image/jpeg',0.6),tm:now()})};img.src=ev.target.result};r.readAsDataURL(f);
-      };
-      let mr,ch=[],rec=false;const vb=document.getElementById('vb');
-      vb.onclick=async()=>{
-        if(!name)return;
-        if(!rec){
-          try{
-            const st=await navigator.mediaDevices.getUserMedia({video:{width:240,height:240},audio:true});
-            mr=new MediaRecorder(st);ch=[];mr.ondataavailable=e=>{if(e.data.size>0)ch.push(e.data)};
-            mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onloadend=()=>chat.set({u:name,a:isAdm,v:r.result,tm:now()});r.readAsDataURL(new Blob(ch,{type:'video/webm'}))};
-            mr.start();rec=true;vb.classList.add('rec');
-          }catch(e){alert('Нет доступа к камере')}
-        }else{mr.stop();rec=false;vb.classList.remove('rec')}
-      };
-      const seen={};
-      chat.map().on((d,id)=>{
-        if(!d||seen[id]||bSet.has(d.u)||(!d.t&&!d.p&&!d.s&&!d.v))return;seen[id]=1;
-        const li=document.createElement('li');li.className=d.u===name?'me':'other';
-        const top=document.createElement('div');top.className='top';top.innerHTML=`<span>${d.u}</span>`+(d.a?'<span class="adm">Админ 👑</span>':'');
-        if(isAdm&&d.u!==name){const kb=document.createElement('button');kb.className='kick';kb.textContent='Кик';kb.onclick=()=>{if(confirm('Кикнуть '+d.u+'?'))bans.get(d.u).put(true)};top.appendChild(kb)}
-        li.appendChild(top);
-        if(d.t)li.innerHTML+=`<div>${d.t}</div>`;
-        if(d.s)li.innerHTML+=`<div class="stk">${d.s}</div>`;
-        if(d.p)li.innerHTML+=`<img src="${d.p}">`;
-        if(d.v)li.innerHTML+=`<video class="vid" src="${d.v}" autoplay loop muted playsinline onclick="this.muted=!this.muted"></video>`;
-        li.innerHTML+=`<div class="time">${d.tm||''}</div>`;
-        m.appendChild(li);m.scrollTop=m.scrollHeight;
+      const gun=Gun(['https://herokuapp.com']);
+      const app=gun.get('metatg-v14-2026'),rdb=app.get('rooms'),bans=app.get('ban'),sdb=app.get('stars');
+      let name='',adm=false,stars=0,bSet=new Set(),cur='',chat=null,seen={};
+      rdb.get('gen').put({t:'Основной закрытый чат',p:'',o:'Админ'});
+      const ub=()=>{const x='⭐ '+(adm?'∞':stars);document.getElementById('b1').textContent=x;document.getElementById('b2').textContent=x};
+      function openR(id,t){
+        cur=id;seen={};document.getElementById('m').innerHTML='';
+        document.getElementById('rt').textContent=t;document.getElementById('ra').textContent=t[0].toUpperCase();
+        document.getElementById('hub').style.display='none';chat=app.get('m_'+id);
+        chat.map().on((d,mid)=>{
+          if(cur!==id||!d||seen[mid]||bSet.has(d.u)||(!d.t&&!d.p&&!d.s&&!d.v&&!d.g))return;
+          seen[mid]=1;const li=document.createElement('li');li.className=d.u===name?'me':'other';
+          const top=document.createElement('div');top.className='top';top.innerHTML=`<span>${d.u}</span>`+(d.a?'<span class="adm">Админ 👑</span>':'');
+          if(adm&&d.u!==name){
+            const g=document.createElement('button');g.className='give';g.textContent='+100⭐';g.onclick=()=>{sdb.get(d.u).once(c=>sdb.get(d.u).put((c||0)+100));alert('+100⭐ для '+d.u)};
+            const k=document.createElement('button');k.className='kick';k.textContent='Кик';k.onclick=()=>{if(confirm('Кикнуть '+d.u+'?'))bans.get(d.u).put(true)};
+            top.append(g,k);
+          }
+          li.appendChild(top);
+          if(d.t)li.innerHTML+=`<div>${d.t}</div>`;
+          if(d.s)li.innerHTML+=`<div class="stk">${d.s}</div>`;
+          if(d.g)li.innerHTML+=`<div class="gc"><div style="font-size:48px">${d.g}</div><div style="font-size:12px;color:#f5a623">Подарок для: ${d.to}</div></div>`;
+          if(d.p)li.innerHTML+=`<img src="${d.p}">`;
+          if(d.v)li.innerHTML+=`<video class="vid" src="${d.v}" autoplay loop muted playsinline onclick="this.muted=!this.muted"></video>`;
+          li.innerHTML+=`<div class="time">${d.tm||''}</div>`;
+          const m=document.getElementById('m');m.appendChild(li);m.scrollTop=m.scrollHeight;
+        });
+      }
+      const rr={};
+      rdb.map().on((r,id)=>{
+        if(!r||!r.t||rr[id])return;rr[id]=1;
+        const d=document.createElement('div');d.className='rc';
+        d.innerHTML=`<div class="ava">${r.t[0].toUpperCase()}</div><div><h4>${r.t} ${r.p?'🔒':''}</h4><span style="font-size:12px;color:#6c7883">Создал: ${r.o||'Админ'}</span></div>`;
+        d.onclick=()=>{if(!adm&&r.p&&prompt('Пароль группы:')!==r.p)return alert('Неверный пароль');openR(id,r.t)};
+        document.getElementById('rooms').appendChild(d);
       });
-    };
-    document.body.appendChild(s);
-  </script>
-</body>
-</html>
+      document.getElementById('nr').onclick=()=>{const t=prompt('Название группы:');if(!t)return;const p=prompt('Пароль группы (или пусто):')||'';const id='r_'+Date.now();rdb.get(id).put({t:t.trim(),p:p.trim(),o:name});openR(id,t.trim())};
+      document.getElementById('bk').onclick=()=>{cur='';document.getElementById('hub').style.display='flex'};
+      function go(n,p){
+        if(!n)return alert('Введите имя');if(bSet.has(n)){localStorage.removeItem('mtg14');return alert('Вы забанены')}
+        if(p==='Boss7799')adm=true;else if(p!=='Mtg2026'){localStorage.removeItem('mtg14');return alert('Неверный пароль')}
+        name=n;localStorage.setItem('mtg14',JSON.stringify({n,p}));
