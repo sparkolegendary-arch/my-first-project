@@ -1,516 +1,213 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Telegram</title>
-<style>
-  :root {
-    --bg: #0e1621; --panel: #17212b; --panel-hover: #202b36;
-    --accent: #5288c1; --msg-out: #2b5278; --msg-in: #182533;
-    --text: #f5f5f5; --sub: #7f91a4; --border: #101921;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-
-  header { background: var(--panel); padding: 10px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); min-height: 56px; z-index: 20; }
-  .btn-icon { background: none; border: none; color: var(--sub); font-size: 20px; cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .btn-icon:active { background: var(--panel-hover); color: #fff; }
-  .header-info { flex: 1; min-width: 0; }
-  .header-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .header-sub { font-size: 12px; color: #64b5f6; }
-
-  /* Боковая шторка профиля 1 в 1 как в ТГ */
-  .drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60; }
-  .drawer { width: 280px; height: 100%; background: var(--panel); display: flex; flex-direction: column; animation: slideIn 0.2s ease-out; }
-  @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-  .drawer-top { background: linear-gradient(135deg, #2b5278, #17212b); padding: 24px 18px 16px; border-bottom: 1px solid var(--border); }
-  .drawer-ava { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, #4facfe, #00f2fe); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 12px; }
-  .drawer-name { font-size: 17px; font-weight: 700; }
-  .drawer-user { font-size: 13px; color: #8ab4f8; margin-top: 2px; }
-  .drawer-bio { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 6px; }
-  .drawer-item { padding: 13px 18px; display: flex; align-items: center; gap: 14px; font-size: 15px; cursor: pointer; }
-  .drawer-item:active { background: var(--panel-hover); }
-  .donate-banner { margin: 10px 14px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #f6d365, #fda085); color: #1a1a1a; font-weight: 700; text-align: center; cursor: pointer; font-size: 14px; }
-
-  .top-controls { background: var(--panel); border-bottom: 1px solid var(--border); }
-  .search-wrap { padding: 8px 12px; }
-  .search-input { width: 100%; background: #242f3d; border: none; border-radius: 20px; padding: 9px 16px; color: #fff; font-size: 14px; outline: none; }
-  .folders { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
-  .folder-tab { padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
-  .folder-tab.active { color: #64b5f6; border-bottom-color: #64b5f6; }
-
-  #chat-list { flex: 1; overflow-y: auto; }
-  .chat-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.03); }
-  .chat-item:active { background: var(--panel-hover); }
-  .avatar { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; color: #fff; position: relative; }
-  .online-dot { width: 12px; height: 12px; background: #4caf50; border: 2px solid var(--bg); border-radius: 50%; position: absolute; bottom: 1px; right: 1px; }
-  .chat-meta { flex: 1; min-width: 0; }
-  .chat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .chat-name { font-weight: 600; font-size: 15px; }
-  .chat-time { font-size: 12px; color: var(--sub); }
-  .chat-preview { font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
-
-  .fab { position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #64b5f6, #2b5278); border: none; color: #fff; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); cursor: pointer; z-index: 15; }
-
-  #chat-view { display: none; flex-direction: column; flex: 1; height: 100%; background: #0e1621; }
-  .pinned-bar { background: var(--panel); padding: 7px 14px; border-bottom: 1px solid var(--border); display: none; align-items: center; justify-content: space-between; font-size: 13px; border-left: 3px solid #64b5f6; }
-  #chat-box { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; cursor: pointer; }
-  .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
-  .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
-  .msg-sender { font-size: 12px; font-weight: 700; color: #64b5f6; margin-bottom: 2px; }
-  .msg-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
-  .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
-  .reactions { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-  .react-pill { background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
-  .spoiler { background: #4a5a6a; color: transparent; border-radius: 4px; padding: 0 4px; user-select: none; }
-  .spoiler.revealed { background: rgba(255,255,255,0.1); color: inherit; }
-
-  #gifts { display: none; background: var(--panel); padding: 10px; border-top: 1px solid var(--border); gap: 10px; justify-content: space-around; }
-  .gift-item { font-size: 28px; cursor: pointer; }
-  .edit-banner { display: none; background: var(--panel); padding: 6px 14px; font-size: 13px; border-top: 1px solid var(--border); justify-content: space-between; color: #64b5f6; }
-  #f { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--border); }
-  #inp { flex: 1; background: #242f3d; border: none; border-radius: 20px; padding: 10px 14px; color: #fff; font-size: 15px; outline: none; }
-  .send-btn { background: #5288c1; color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 70; align-items: center; justify-content: center; padding: 16px; }
-  .modal { background: var(--panel); width: 100%; max-width: 340px; border-radius: 16px; padding: 16px; }
-  .menu-opt { padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 15px; display: flex; align-items: center; gap: 10px; }
-  .react-bar { display: flex; justify-content: space-around; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; font-size: 22px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#17212b" />
+  <link rel="manifest" href="manifest.json" />
+  <title>MetaTG</title>
+  <style>
+    :root { --bg: #0e1621; --hdr: #17212b; --card: #182533; --acc: #2b88d9; --txt: #f5f5f5; --mut: #7f91a4; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--txt); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: var(--hdr); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .btn-icon { background: none; border: none; color: var(--txt); font-size: 20px; cursor: pointer; }
+    .logo { font-size: 19px; font-weight: 700; cursor: pointer; }
+    .stars { color: #f5c518; font-weight: 700; cursor: pointer; }
+    .pill { background: #202b36; border: none; color: var(--txt); padding: 6px 12px; border-radius: 16px; font-size: 13px; cursor: pointer; }
+    .search { background: var(--hdr); padding: 0 16px 10px; }
+    .search input { width: 100%; background: var(--bg); border: 1px solid #242f3d; border-radius: 20px; padding: 8px 14px; color: var(--txt); outline: none; }
+    .tabs { background: var(--hdr); display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid #101921; }
+    .tab { padding: 10px 4px; color: var(--mut); font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--acc); border-bottom-color: var(--acc); }
+    .list { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .item { background: var(--card); padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .ava { width: 46px; height: 46px; border-radius: 50%; background: #3b6998; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+    .fab { position: fixed; bottom: 20px; right: 20px; background: var(--acc); color: #fff; border: none; padding: 14px 20px; border-radius: 28px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(43,136,217,0.5); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .box { background: var(--hdr); padding: 20px; border-radius: 16px; width: 100%; max-width: 350px; text-align: center; }
+    .dialog { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 20; flex-direction: column; }
+    .msgs { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { background: var(--card); padding: 10px 14px; border-radius: 14px; max-width: 75%; font-size: 14px; align-self: flex-start; }
+    .msg.mine { background: #2b5278; align-self: flex-end; }
+    .bar { background: var(--hdr); padding: 10px; display: flex; gap: 8px; align-items: center; }
+    .bar input { flex: 1; background: var(--bg); border: none; border-radius: 20px; padding: 10px 14px; color: var(--txt); outline: none; }
+    .g3d { font-size: 32px; display: inline-block; animation: rot 3s infinite ease-in-out; }
+    @keyframes rot { 0%,100% { transform: rotateY(-15deg); } 50% { transform: rotateY(15deg) translateY(-4px); } }
+    .fly { display: none; position: fixed; inset: 0; background: rgba(14,22,33,0.95); z-index: 99; flex-direction: column; align-items: center; justify-content: center; }
+    .tg-circle-overlay { display: none; position: fixed; inset: 0; background: rgba(14,22,33,0.88); backdrop-filter: blur(8px); z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .tg-circle-ring { position: relative; width: 255px; height: 255px; border-radius: 50%; padding: 6px; background: conic-gradient(#ff2a55 var(--prog, 0%), rgba(255,42,85,0.22) 0%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 35px rgba(255,42,85,0.65); animation: redPulse 1.4s infinite ease-in-out; }
+    .tg-circle-ring video { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transform: scaleX(-1); background: #000; border: 2px solid #ff2a55; }
+    .tg-rec-timer { background: rgba(255,42,85,0.18); border: 1px solid #ff2a55; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .tg-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff2a55; box-shadow: 0 0 8px #ff2a55; animation: blink 1s infinite; }
+    @keyframes redPulse { 0%, 100% { box-shadow: 0 0 22px rgba(255,42,85,0.5); } 50% { box-shadow: 0 0 42px rgba(255,42,85,0.95); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    .tg-chat-circle { width: 210px; height: 210px; border-radius: 50%; overflow: hidden; border: 2px solid #2b88d9; align-self: flex-end; background: #000; flex-shrink: 0; }
+    .tg-chat-circle video { width: 100%; height: 100%; object-fit: cover; }
+  </style>
 </head>
 <body>
-
-<div class="drawer-bg" id="drawer" onclick="if(event.target===this)this.style.display='none'">
-  <div class="drawer">
-    <div class="drawer-top">
-      <div class="drawer-ava" id="prof-ava">Я</div>
-      <div class="drawer-name" id="prof-name">Пользователь</div>
-      <div class="drawer-user" id="prof-user">@username</div>
-      <div class="drawer-bio" id="prof-bio">Нажмите «Мой профиль», чтобы изменить</div>
-    </div>
-    <div class="donate-banner" onclick="openDonate()">💎 Поддержать автора (Донат)</div>
-    <div class="drawer-item" onclick="editProfile()">👤 Мой профиль</div>
-    <div class="drawer-item" onclick="openR('saved','Избранное',false);document.getElementById('drawer').style.display='none'">🔖 Избранное</div>
-    <div class="drawer-item" onclick="createNewChat();document.getElementById('drawer').style.display='none'">👥 Создать чат / канал</div>
-    <div class="drawer-item" onclick="document.getElementById('drawer').style.display='none';openSettings()">⚙️ Настройки и приватность</div>
-  </div>
-</div>
-
-<div id="main-screen" style="display:flex; flex-direction:column; height:100%;">
   <header>
-    <button class="btn-icon" onclick="openDrawer()">☰</button>
-    <div class="header-info"><div class="header-title">Telegram</div></div>
-    <button class="btn-icon" onclick="openDonate()" title="Донат">💎</button>
+    <div class="row"><button class="btn-icon" onclick="openM('donateM')">☰</button><span class="logo" onclick="tapLogo()">MetaTG</span></div>
+    <div class="row"><span class="stars" id="starUI" onclick="openM('donateM')">⭐ 0</span><button class="pill" onclick="openProf()">👤 Профиль</button></div>
   </header>
-  <div class="top-controls">
-    <div class="search-wrap"><input type="text" id="search" class="search-input" placeholder="🔍 Поиск чатов и сообщений..." oninput="renderChats()"></div>
-    <div class="folders">
-      <div class="folder-tab active" onclick="setFolder('all', this)">Все</div>
-      <div class="folder-tab" onclick="setFolder('family', this)">Семья (Онлайн)</div>
-      <div class="folder-tab" onclick="setFolder('personal', this)">Личные</div>
-      <div class="folder-tab" onclick="setFolder('saved', this)">Избранное</div>
+  <div class="search"><input id="q" placeholder="🔍 Поиск чатов..." oninput="search()" /></div>
+  <div class="tabs">
+    <div class="tab active" onclick="tab(this,'all')">Все чаты</div>
+    <div class="tab" onclick="tab(this,'p')">Личные</div>
+    <div class="tab" onclick="tab(this,'c')">Каналы</div>
+    <div class="tab" onclick="tab(this,'g')">Группы</div>
+  </div>
+  <div class="list" id="list">
+    <div class="item" data-t="g" onclick="chat('Основной чат')"><div class="ava">О</div><div><b>Основной чат</b><br><small style="color:var(--mut)">Группа • 3 в сети</small></div></div>
+    <div class="item" data-t="c" onclick="chat('Новости MetaTG')"><div class="ava">Н</div><div><b>Новости MetaTG</b><br><small style="color:var(--mut)">Канал • Обновления</small></div></div>
+    <div class="item" data-t="p" onclick="chat('Алексей')"><div class="ava" style="background:#2e7d32">А</div><div><b>Алексей</b><br><small style="color:#4ade80">● в сети</small></div></div>
+  </div>
+  <button class="fab" onclick="addChat()">+ Создать</button>  <div class="dialog" id="dlg">
+    <header>
+      <div class="row"><button class="btn-icon" onclick="closeM('dlg')">←</button><div onclick="alert('В сети: Вы, Алексей, Марина')" style="cursor:pointer"><b id="dTitle">Чат</b><br><small id="dStat" style="color:#4ade80">● 3 в сети</small></div></div>
+      <button class="btn-icon" onclick="openM('giftM')">🎁</button>
+    </header>
+    <div class="msgs" id="msgs"><div class="msg">Нажми 🎁 для 3D-подарка или 🎥 внизу для видеокружочка!</div></div>
+    <div class="bar"><button class="btn-icon" onclick="openM('giftM')">🎁</button><input id="inp" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')send()" /><button class="btn-icon" onclick="startCircle()">🎥</button><button class="btn-icon" onclick="send()">➤</button></div>
+  </div>
+
+  <div class="tg-circle-overlay" id="circleOverlay">
+    <div class="tg-rec-timer"><span class="tg-rec-dot"></span><span id="recTime">0:00</span></div>
+    <div class="tg-circle-ring" id="circleRing"><video id="liveCam" autoplay muted playsinline></video></div>
+    <div class="row" style="gap:16px">
+      <button onclick="stopCircle(false)" style="background:#202b36;border:none;color:#ff2a55;padding:12px 20px;border-radius:24px;font-weight:700;cursor:pointer">✕ Отмена</button>
+      <button onclick="stopCircle(true)" style="background:#ff2a55;border:none;color:#fff;padding:12px 24px;border-radius:24px;font-weight:700;cursor:pointer">➤ Отправить</button>
     </div>
   </div>
-  <div id="chat-list"></div>
-  <button class="fab" onclick="createNewChat()">✎</button>
-</div><div id="chat-view">
-  <header>
-    <button class="btn-icon" id="back">←</button>
-    <div class="header-info">
-      <div class="header-title" id="chat-title">Чат</div>
-      <div class="header-sub" id="chat-status">в сети</div>
+
+  <div class="modal" id="donateM"><div class="box">
+    <h3>👋 Добро пожаловать</h3><p style="font-size:13px;color:var(--mut);margin:8px 0 14px">Пополните звёзды для 3D-подарков</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <button class="pill" style="padding:10px" onclick="buy(100)">⭐ 100 — 99₽</button>
+      <button class="pill" style="padding:10px" onclick="buy(500)">⭐ 500 — 449₽</button>
+      <button class="pill" style="padding:10px" onclick="buy(1000)">⭐ 1000 — 890₽</button>
+      <button class="pill" style="padding:10px" onclick="buy(5000)">👑 5000 — 3990₽</button>
     </div>
-    <button class="btn-icon" onclick="sendGeo()">📍</button>
-    <button class="btn-icon" onclick="toggleTimer()" id="timer-btn">⏱</button>
-  </header>
+    <button onclick="closeM('donateM')" style="background:none;border:none;color:var(--mut)">Продолжить без доната →</button>
+  </div></div>
 
-  <div class="pinned-bar" id="pinned-bar">
-    <span id="pinned-text">📌 Закреп</span>
-    <span style="cursor:pointer;" onclick="unpinMsg()">✕</span>
-  </div>
+  <div class="modal" id="giftM"><div class="box" style="max-height:80vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>🎁 3D-Подарки Telegram</b><span onclick="closeM('giftM')" style="cursor:pointer">✕</span></div>
+    <div id="gGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+  </div></div>
 
-  <div id="chat-box"></div>
+  <div class="modal" id="profM"><div class="box">
+    <label style="cursor:pointer;display:inline-block;position:relative;margin-bottom:8px">
+      <img id="pAva" src="" style="display:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #2b88d9" />
+      <div id="pAvaTxt" style="width:72px;height:72px;border-radius:50%;background:#2b88d9;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">Я</div>
+      <span style="position:absolute;bottom:0;right:0;background:#17212b;border-radius:50%;padding:3px;font-size:12px">📷</span>
+      <input type="file" accept="image/*" style="display:none" onchange="setAva(this)" />
+    </label>
+    <h3 id="pName">Мой профиль</h3>
+    <div id="pUser" style="color:#2b88d9;font-size:13px;margin:2px 0">@creator</div>
+    <p id="pBio" style="color:var(--mut);font-size:12px;margin:6px 0">Создатель MetaTG</p>
+    <button class="pill" style="margin-bottom:10px;font-size:12px" onclick="editProf()">✏️ Изменить профиль</button>
+    <p style="margin-bottom:10px;font-size:13px">Баланс: <b style="color:#f5c518" id="pStar">⭐ 0</b></p>
+    <div style="text-align:left;font-size:12px;color:var(--mut);margin-bottom:6px">Подарки в профиле:</div>
+    <div id="pGifts" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);padding:8px;border-radius:10px;margin-bottom:12px;min-height:50px"></div>
+    <button class="pill" style="width:100%;padding:10px" onclick="closeM('profM')">Закрыть</button>
+  </div></div>
 
-  <div id="gifts">
-    <span class="gift-item" onclick="send('','','🎁')">🎁</span>
-    <span class="gift-item" onclick="send('','','🌹')">🌹</span>
-    <span class="gift-item" onclick="send('','','💎')">💎</span>
-    <span class="gift-item" onclick="send('','','🚀')">🚀</span>
-    <span class="gift-item" onclick="send('','','🎂')">🎂</span>
-  </div>
+  <div class="fly" id="fly" onclick="this.style.display='none'"><div class="g3d" id="fIco" style="font-size:100px">🎁</div><h2 id="fTxt" style="margin-top:12px">Подарок!</h2></div>
 
-  <div class="edit-banner" id="edit-banner">
-    <span>✎ Редактирование</span>
-    <span style="cursor:pointer;" onclick="cancelEdit()">✕</span>
-  </div>
+  <script>
+    let adm = localStorage.getItem('adm') === '1', stars = adm ? Infinity : +(localStorage.getItem('st') || 0), taps = 0, pList = JSON.parse(localStorage.getItem('pg') || '[]');
+    const gifts = [['🧸','Мишка',15],['💝','Сердце',15],['🌹','Роза',25],['🎁','Сюрприз',25],['🎂','Торт',50],['💐','Букет',50],['🚀','Ракета',50],['🏆','Кубок',100],['💍','Кольцо',100],['💎','Алмаз',100],['🍾','Шампанское',50],['🐸','Plush Pepe',2000],['🧢','Durov Cap',1500],['🍑','Peach',1000],['👑','Корона',1200]];
 
-  <form id="f">
-    <label class="btn-icon" style="cursor:pointer;">📎<input type="file" id="file" accept="image/*" style="display:none;"></label>
-    <button type="button" class="btn-icon" id="gbtn">🎁</button>
-    <input type="text" id="inp" placeholder="Сообщение..." autocomplete="off">
-    <button type="button" class="btn-icon" onclick="sendVoice()">🎤</button>
-    <button type="submit" class="send-btn">➤</button>
-  </form>
-</div>
+    function upd() { const t = adm ? '⭐ ∞' : '⭐ ' + stars; document.getElementById('starUI').innerText = t; document.getElementById('pStar').innerText = t; if (!adm) localStorage.setItem('st', stars); }
+    function tapLogo() { if (++taps >= 5) { adm = !adm; localStorage.setItem('adm', adm ? '1' : '0'); stars = adm ? Infinity : 0; upd(); alert(adm ? '👑 Создатель: ⭐ ∞' : 'Обычный режим: ⭐ 0'); taps = 0; } }
+    function openM(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeM(id) { document.getElementById(id).style.display = 'none'; }
+    function buy(n) { if (!adm) stars += n; upd(); closeM('donateM'); alert('Пополнено!'); }
+    function tab(el, t) { document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.item').forEach(i => i.style.display = (t === 'all' || i.dataset.t === t) ? 'flex' : 'none'); }
+    function search() { const v = document.getElementById('q').value.toLowerCase(); document.querySelectorAll('.item').forEach(i => i.style.display = i.innerText.toLowerCase().includes(v) ? 'flex' : 'none'); }
+    function chat(n) { document.getElementById('dTitle').innerText = n; openM('dlg'); }
+    function addChat() { const n = prompt('Название группы или канала:'); if (!n) return; const d = document.createElement('div'); d.className = 'item'; d.dataset.t = 'g'; d.onclick = () => chat(n); d.innerHTML = `<div class="ava">${n[0]}</div><div><b>${n}</b><br><small style="color:var(--mut)">Новый чат</small></div>`; document.getElementById('list').prepend(d); }
+    function send() { const i = document.getElementById('inp'); if (!i.value.trim()) return; const m = document.createElement('div'); m.className = 'msg mine'; m.innerText = i.value; document.getElementById('msgs').appendChild(m); i.value = ''; document.getElementById('dStat').innerText = '✍️ Алексей печатает...'; setTimeout(() => document.getElementById('dStat').innerText = '● 3 в сети', 1500); }
 
-<div class="modal-bg" id="msg-modal" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <div class="react-bar">
-      <span onclick="addReaction('❤️')">❤️</span>
-      <span onclick="addReaction('🔥')">🔥</span>
-      <span onclick="addReaction('👍')">👍</span>
-      <span onclick="addReaction('😂')">😂</span>
-      <span onclick="addReaction('🤯')">🤯</span>
-    </div>
-    <div class="menu-opt" onclick="startEdit()">✎ Изменить</div>
-    <div class="menu-opt" onclick="pinSelected()">📌 Закрепить</div>
-    <div class="menu-opt" onclick="translateSelected()">🌐 Перевести</div>
-    <div class="menu-opt" style="color:#ff5252;" onclick="deleteSelected()">🗑 Удалить у всех</div>
-  </div>
-</div>
-
-<div class="modal-bg" id="set-modal" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <h3 style="margin-bottom:10px;">Настройки и приватность</h3>
-    <div class="menu-opt" onclick="toggleHideOnline()">👁 Скрыть онлайн: <b id="st-online">Нет</b></div>
-    <div class="menu-opt" onclick="setPasscode()">🔐 Код-пароль</div>
-    <div class="menu-opt" style="color:#ff5252;" onclick="clearCache()">🧹 Очистить кэш</div>
-    <div class="menu-opt" onclick="closeModals()">Закрыть</div>
-  </div>
-</div>
-
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script>
-firebase.initializeApp({ databaseURL: "https://firebaseio.com" });
-const db = firebase.database();
-
-let myName = localStorage.getItem('mtg_myname');
-if (!myName) {
-  myName = prompt('Как тебя подписать в чате? (Например: Амир)') || 'Гость';
-  localStorage.setItem('mtg_myname', myName);
-}
-
-let cur = '', curFolder = 'all', editId = null, selectedMsgId = null, autoDeleteSec = 0, cloudMsgs = [];
-
-const defaultChats = [
-  { id: 'family_main', name: 'Общий чат семьи', type: 'family', color: 'linear-gradient(135deg,#ff758c,#ff7eb3)', icon: '👨‍👩‍👧‍👦', online: true, cloud: true },
-  { id: 'saved', name: 'Избранное', type: 'saved', color: 'linear-gradient(135deg,#4facfe,#00f2fe)', icon: '🔖', online: false, cloud: false }
-];
-
-function getChats() {
-  try { return JSON.parse(localStorage.getItem('mtg_chats')) || defaultChats; } catch(e) { return defaultChats; }
-}
-function getMsgs(id) {
-  if (id === 'family_main') return cloudMsgs;
-  try { return JSON.parse(localStorage.getItem('mtg_' + id)) || []; } catch(e) { return []; }
-}
-
-db.ref('chats/family_main').on('value', snap => {
-  const val = snap.val();
-  cloudMsgs = val ? Object.keys(val).map(k => Object.assign({ fbKey: k }, val[k])) : [];
-  if (cur === 'family_main') renderMessages();
-  else renderChats();
-});
-
-function formatText(t) {
-  if (!t) return '';
-  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/\|\|(.*?)\|\|/g, '<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>')
-    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\*(.*?)\*/g, '<i>$1</i>').replace(/`(.*?)`/g, '<code>$1</code>');
-}
-
-function renderChats() {
-  const list = document.getElementById('chat-list');
-  const q = document.getElementById('search').value.toLowerCase();
-  list.innerHTML = '';
-  getChats().forEach(c => {
-    if (curFolder !== 'all' && c.type !== curFolder) return;
-    const msgs = getMsgs(c.id), last = msgs[msgs.length - 1];
-    const lastText = last ? ((last.sender && c.cloud ? last.sender + ': ' : '') + (last.gift ? 'Подарок ' + last.gift : last.voice ? '🎤 Голосовое' : last.img ? '🖼 Фото' : last.txt)) : 'Напишите первое сообщение...';
-    if (q && !c.name.toLowerCase().includes(q) && !String(lastText).toLowerCase().includes(q)) return;
-    const div = document.createElement('div');
-    div.className = 'chat-item';
-    div.onclick = () => openR(c.id, c.name, c.online);
-    div.innerHTML = '<div class="avatar" style="background:' + c.color + '">' + c.icon + (c.online ? '<div class="online-dot"></div>' : '') + '</div>' +
-      '<div class="chat-meta"><div class="chat-row"><div class="chat-name">' + c.name + '</div><div class="chat-time">' + (last && last.time ? last.time : '') + '</div></div>' +
-      '<div class="chat-row"><div class="chat-preview">' + lastText + '</div>' + (msgs.length ? '<span class="badge">' + msgs.length + '</span>' : '') + '</div></div>';
-    list.appendChild(div);
-  });
-}
-
-function setFolder(f, el) { curFolder = f; document.querySelectorAll('.folder-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderChats(); }
-
-function openR(id, title, online) {
-  cur = id;
-  document.getElementById('main-screen').style.display = 'none';
-  document.getElementById('chat-view').style.display = 'flex';
-  document.getElementById('chat-title').innerText = title;
-  document.getElementById('chat-status').innerText = id === 'family_main' ? 'онлайн-чат (Firebase)' : (id === 'saved' ? 'облако' : 'в сети');
-  renderMessages();
-}
-
-document.getElementById('back').onclick = () => {
-  cur = ''; cancelEdit();
-  document.getElementById('chat-view').style.display = 'none';
-  document.getElementById('main-screen').style.display = 'flex';
-  document.getElementById('gifts').style.display = 'none';
-  renderChats();
-};
-
-function renderMessages() {
-  const box = document.getElementById('chat-box'), local = getMsgs(cur), pin = localStorage.getItem('mtg_pin_' + cur), pinBar = document.getElementById('pinned-bar');
-  if (pin) { pinBar.style.display = 'flex'; document.getElementById('pinned-text').innerText = '📌 ' + pin; } else { pinBar.style.display = 'none'; }
-  box.innerHTML = '';
-  local.forEach(m => {
-    const isMe = (m.sender === myName) || (!m.sender && !m.in);
-    const d = document.createElement('div');
-    d.className = 'msg ' + (isMe ? 'out' : 'in');
-    d.onclick = (e) => {
-      if (e.target.classList.contains('spoiler') || e.target.tagName === 'BUTTON') return;
-      selectedMsgId = m.fbKey || m.id;
-      document.getElementById('msg-modal').style.display = 'flex';
-    };
-    let content = m.gift ? '<div style="font-size:44px;text-align:center;">' + m.gift + '</div>' : m.voice ? '<div>🎤 Голосовое <button onclick="alert(\'Расшифровка: Голосовое сообщение\')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;">->A</button></div>' : '<div>' + formatText(m.txt) + '</div>';
-    if (m.img) content += '<img src="' + m.img + '" class="msg-img">';
-    let rHtml = (m.reacts && m.reacts.length) ? '<div class="reactions">' + m.reacts.map(r => '<span class="react-pill">' + r + '</span>').join('') + '</div>' : '';
-    d.innerHTML = (!isMe && m.sender ? '<div class="msg-sender">' + m.sender + '</div>' : '') +
-      content + rHtml + '<div class="msg-footer">' + (m.timer ? '⏱ ' : '') + (m.edited ? 'изм. ' : '') + (m.time || '') + (isMe ? ' ✓✓' : '') + '</div>';
-    box.appendChild(d);
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-function send(txt, img, gift, voice) {
-  img = img || ''; gift = gift || ''; voice = !!voice;
-  if (!cur || (!txt && !img && !gift && !voice)) return;
-  const now = new Date(), timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-
-  if (cur === 'family_main') {
-    if (editId) {
-      db.ref('chats/family_main/' + editId).update({ txt: txt, edited: true });
-      cancelEdit();
-    } else {
-      const ref = db.ref('chats/family_main').push({ sender: myName, txt: txt, img: img, gift: gift, voice: voice, time: timeStr, timer: autoDeleteSec > 0, reacts: [] });
-      if (autoDeleteSec > 0) setTimeout(() => ref.remove(), autoDeleteSec * 1000);
+    function give(ic, nm, pr) {
+      if (!adm && stars < pr) { alert('Не хватает звёзд!'); closeM('giftM'); openM('donateM'); return; }
+      if (!adm) stars -= pr; upd(); closeM('giftM');
+      if (confirm(`Поставить "${nm}" в профиль?`)) { pList.push(ic); localStorage.setItem('pg', JSON.stringify(pList)); }
+      document.getElementById('fIco').innerText = ic; document.getElementById('fTxt').innerText = nm; openM('fly'); setTimeout(() => closeM('fly'), 1600);
+      const m = document.createElement('div'); m.className = 'msg mine'; m.innerHTML = `<div class="g3d">${ic}</div><br><b>${nm}</b>`; document.getElementById('msgs').appendChild(m);
     }
-    document.getElementById('inp').value = '';
-    return;
-  }
 
-  let local = getMsgs(cur);
-  if (editId) {
-    local = local.map(m => String(m.id) === String(editId) ? Object.assign({}, m, { txt: txt, edited: true }) : m);
-    cancelEdit();
-  } else {
-    const msgId = String(Date.now()) + '_' + Math.floor(Math.random() * 10000);
-    local.push({ id: msgId, sender: myName, txt: txt, img: img, gift: gift, voice: voice, time: timeStr, timer: autoDeleteSec > 0, reacts: [] });
-    if (autoDeleteSec > 0) {
-      const cId = cur;
-      setTimeout(() => { localStorage.setItem('mtg_' + cId, JSON.stringify(getMsgs(cId).filter(x => String(x.id) !== String(msgId)))); if (cur === cId) renderMessages(); }, autoDeleteSec * 1000);
+    function loadProf() {
+      const n = localStorage.getItem('p_name') || 'Мой профиль';
+      document.getElementById('pName').innerText = n;
+      document.getElementById('pAvaTxt').innerText = n[0].toUpperCase();
+      document.getElementById('pUser').innerText = localStorage.getItem('p_user') || '@creator';
+      document.getElementById('pBio').innerText = localStorage.getItem('p_bio') || 'Создатель MetaTG';
+      const ava = localStorage.getItem('p_ava');
+      if (ava) { document.getElementById('pAva').src = ava; document.getElementById('pAva').style.display = 'block'; document.getElementById('pAvaTxt').style.display = 'none'; }
     }
-  }document.getElementById('f').onsubmit = (e) => {
-  e.preventDefault();
-  send(document.getElementById('inp').value.trim());
-};
+    function editProf() {
+      const n = prompt('Новое имя:', document.getElementById('pName').innerText);
+      const u = prompt('Новый @username:', document.getElementById('pUser').innerText);
+      const b = prompt('О себе:', document.getElementById('pBio').innerText);
+      if (n) localStorage.setItem('p_name', n);
+      if (u) localStorage.setItem('p_user', u.startsWith('@') ? u : '@' + u);
+      if (b !== null) localStorage.setItem('p_bio', b);
+      loadProf();
+    }
+    function setAva(inp) {
+      if (!inp.files[0]) return;
+      const r = new FileReader();
+      r.onload = () => { localStorage.setItem('p_ava', r.result); loadProf(); };
+      r.readAsDataURL(inp.files[0]);
+    }
+    function openProf() {
+      loadProf();
+      document.getElementById('pGifts').innerHTML = pList.length ? pList.map(x => `<div class="g3d" style="font-size:24px">${x}</div>`).join('') : '<small style="grid-column:1/-1;color:var(--mut)">Пусто</small>';
+      openM('profM');
+    }
 
-document.getElementById('gbtn').onclick = () => {
-  const g = document.getElementById('gifts');
-  g.style.display = g.style.display === 'flex' ? 'none' : 'flex';
-};
-
-document.getElementById('file').onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => send('', reader.result);
-  reader.readAsDataURL(file);
-};
-
-function sendVoice() { send('', '', '', true); }
-function sendGeo() { send('📍 Геопозиция: трансляция в реальном времени'); }
-
-function toggleTimer() {
-  autoDeleteSec = autoDeleteSec === 0 ? 5 : 0;
-  document.getElementById('timer-btn').style.color = autoDeleteSec ? '#ff5252' : '';
-  alert(autoDeleteSec ? '⏱ Автоудаление через 5 сек ВКЛ' : '⏱ Автоудаление ВЫКЛ');
-}
-
-function addReaction(emoji) {
-  if (cur === 'family_main') {
-    db.ref('chats/family_main/' + selectedMsgId + '/reacts').once('value', snap => {
-      const r = snap.val() || [];
-      if (!r.includes(emoji)) r.push(emoji);
-      db.ref('chats/family_main/' + selectedMsgId + '/reacts').set(r);
-    });
-  } else {
-    let local = getMsgs(cur).map(m => {
-      if (String(m.id) === String(selectedMsgId)) {
-        const reacts = Array.isArray(m.reacts) ? m.reacts : [];
-        if (!reacts.includes(emoji)) reacts.push(emoji);
-        return Object.assign({}, m, { reacts: reacts });
-      }
-      return m;
-    });
-    localStorage.setItem('mtg_' + cur, JSON.stringify(local));
-    renderMessages();
-  }
-  closeModals();
-}
-
-function startEdit() {
-  if (cur === 'family_main') {
-    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
-      const msg = snap.val();
-      if (!msg || !msg.txt) return closeModals();
-      editId = selectedMsgId;
-      document.getElementById('inp').value = msg.txt;
-      document.getElementById('inp').focus();
-      document.getElementById('edit-banner').style.display = 'flex';
-      closeModals();
-    });
-    return;
-  }
-  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
-  if (!msg || !msg.txt) return closeModals();
-  editId = msg.id;
-  document.getElementById('inp').value = msg.txt;
-  document.getElementById('inp').focus();
-  document.getElementById('edit-banner').style.display = 'flex';
-  closeModals();
-}
-
-function cancelEdit() {
-  editId = null;
-  document.getElementById('inp').value = '';
-  document.getElementById('edit-banner').style.display = 'none';
-}
-
-function deleteSelected() {
-  if (cur === 'family_main') {
-    db.ref('chats/family_main/' + selectedMsgId).remove();
-    closeModals();
-    return;
-  }
-  let local = getMsgs(cur).filter(m => String(m.id) !== String(selectedMsgId));
-  localStorage.setItem('mtg_' + cur, JSON.stringify(local));
-  closeModals();
-  renderMessages();
-}
-
-function pinSelected() {
-  if (cur === 'family_main') {
-    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
-      const msg = snap.val();
-      if (msg) db.ref('pins/family_main').set(msg.txt || 'Медиафайл');
-      closeModals();
-    });
-    return;
-  }
-  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
-  if (msg) localStorage.setItem('mtg_pin_' + cur, msg.txt || 'Медиафайл');
-  closeModals();
-  renderMessages();
-}
-
-function unpinMsg() {
-  if (cur === 'family_main') { db.ref('pins/family_main').remove(); return; }
-  localStorage.removeItem('mtg_pin_' + cur);
-  renderMessages();
-}
-
-function translateSelected() {
-  if (cur === 'family_main') {
-    db.ref('chats/family_main/' + selectedMsgId).once('value', snap => {
-      const msg = snap.val();
-      closeModals();
-      if (msg && msg.txt) alert('🌐 Перевод: ' + msg.txt);
-    });
-    return;
-  }
-  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
-  closeModals();
-  if (msg && msg.txt) alert('🌐 Перевод: ' + msg.txt);
-}
-
-function createNewChat() {
-  const name = prompt('Имя контакта или название канала:');
-  if (!name) return;
-  const isChannel = confirm('Сделать каналом? (ОК — Канал, Отмена — Личный чат)');
-  const chats = getChats();
-  chats.push({
-    id: 'c_' + Date.now(), name: name, type: isChannel ? 'channels' : 'personal',
-    color: 'linear-gradient(135deg,#667eea,#764ba2)', icon: name[0].toUpperCase(), online: !isChannel
-  });
-  localStorage.setItem('mtg_chats', JSON.stringify(chats));
-  renderChats();
-}
-
-function openDrawer() {
-  document.getElementById('prof-name').innerText = myName;
-  document.getElementById('prof-ava').innerText = myName[0].toUpperCase();
-  document.getElementById('prof-user').innerText = localStorage.getItem('mtg_user') || '@family';
-  document.getElementById('prof-bio').innerText = localStorage.getItem('mtg_bio') || 'В сети';
-  document.getElementById('drawer').style.display = 'flex';
-}
-
-function editProfile() {
-  const n = prompt('Ваше имя:', myName);
-  if (n) { myName = n; localStorage.setItem('mtg_name', n); }
-  const u = prompt('Ваш @юзернейм:', localStorage.getItem('mtg_user') || '@family');
-  if (u) localStorage.setItem('mtg_user', u);
-  const b = prompt('О себе:', localStorage.getItem('mtg_bio') || 'На связи');
-  if (b) localStorage.setItem('mtg_bio', b);
-  openDrawer();
-}
-
-function openDonate() {
-  const link = localStorage.getItem('mtg_donate') || '';
-  if (link) { window.open(link, '_blank'); return; }
-  const newLink = prompt('Вставьте вашу ссылку на донат (DonationAlerts / Boosty), чтобы она открывалась при нажатии:');
-  if (newLink) { localStorage.setItem('mtg_donate', newLink); alert('Ссылка на донат сохранена!'); }
-}
-
-function openSettings() {
-  document.getElementById('st-online').innerText = localStorage.getItem('mtg_hide_online') === '1' ? 'Да' : 'Нет';
-  document.getElementById('set-modal').style.display = 'flex';
-}
-
-function toggleHideOnline() {
-  localStorage.setItem('mtg_hide_online', localStorage.getItem('mtg_hide_online') === '1' ? '0' : '1');
-  openSettings();
-}
-
-function setPasscode() {
-  const code = prompt('4-значный код-пароль (пусто — удалить):');
-  if (code) localStorage.setItem('mtg_pass', code);
-  else localStorage.removeItem('mtg_pass');
-  alert(code ? 'Код-пароль установлен!' : 'Код-пароль удалён');
-}
-
-function clearCache() {
-  if (confirm('Удалить локальные сообщения?')) {
-    localStorage.clear();
-    closeModals();
-    renderChats();
-  }
-}
-
-function closeModals() {
-  document.querySelectorAll('.modal-bg').forEach(m => m.style.display = 'none');
-}
-
-const savedPass = localStorage.getItem('mtg_pass');
-if (savedPass) {
-  const entered = prompt('🔐 Введите код-пароль:');
-  if (entered !== savedPass) document.body.innerHTML = '<h2 style="padding:20px">⛔ Неверный код-пароль</h2>';
-}
-
-renderChats();
-</script>
+    document.getElementById('gGrid').innerHTML = gifts.map(g => `<div onclick="give('${g[0]}','${g[1]}',${g[2]})" style="background:var(--bg);padding:8px;border-radius:10px;cursor:pointer"><div class="g3d">${g[0]}</div><div style="font-size:11px">${g[1]}</div><div style="font-size:11px;color:#f5c518">⭐ ${g[2]}</div></div>`).join('');
+    if (!adm) openM('donateM');
+    upd();
+        let stream = null, rec = null, chunks = [], timer = null, s = 0;
+    async function startCircle() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 480, height: 480 }, audio: true });
+        document.getElementById('liveCam').srcObject = stream;
+        openM('circleOverlay'); chunks = [];
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.start(); s = 0;
+        document.getElementById('recTime').innerText = '0:00';
+        document.getElementById('circleRing').style.setProperty('--prog', '0%');
+        timer = setInterval(() => {
+          s++;
+          document.getElementById('recTime').innerText = '0:' + (s < 10 ? '0' + s : s);
+          document.getElementById('circleRing').style.setProperty('--prog', Math.min((s / 60) * 100, 100) + '%');
+          if (s >= 60) stopCircle(true);
+        }, 1000);
+      } catch (e) { alert('Разрешите доступ к камере и микрофону!'); }
+    }
+    function stopCircle(ok) {
+      clearInterval(timer); closeM('circleOverlay'); if (!rec) return;
+      rec.onstop = () => {
+        if (ok && chunks.length) {
+          const url = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+          const d = document.createElement('div'); d.className = 'tg-chat-circle';
+          d.innerHTML = `<video src="${url}" autoplay loop playsinline onclick="this.muted=!this.muted"></video>`;
+          const box = document.getElementById('msgs'); box.appendChild(d); box.scrollTop = 99999;
+        }
+        stream.getTracks().forEach(t => t.stop());
+      };
+      rec.stop();
+    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+  </script>
 </body>
 </html>
 
