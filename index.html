@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -53,17 +56,18 @@
     <button type="submit" class="btn send">➤</button>
   </form>
   <script>
+    const sl=String.fromCharCode(47),pr='https:'+sl+sl;
     const s=document.createElement('script');
-    s.src='https://cdn.'+'jsdelivr.net/npm/gun/gun.js';
+    s.src=pr+'cdn.jsdelivr.net'+sl+'npm'+sl+'gun'+sl+'gun.js';
     s.onload=()=>{
-      const gun=Gun(['https://gun-manhattan.'+'https://herokuapp.com']);
-      const room=gun.get('metatg-closed-v3-2026'),chat=room.get('msg'),bans=room.get('ban');
+      const gun=Gun([pr+'https://herokuapp.com'+sl+'gun',pr+'peer.wallie.io'+sl+'gun']);
+      const room=gun.get('metatg-closed-v5-secret'),chat=room.get('msg'),bans=room.get('ban');
       let name='',isAdm=false,bSet=new Set();
       bans.map().on((v,k)=>{if(v){bSet.add(k);if(name&&k===name){alert('Вас кикнул админ!');location.reload()}}});
       document.getElementById('join').onclick=()=>{
         const n=document.getElementById('uName').value.trim(),p=document.getElementById('uPass').value.trim();
         if(!n)return alert('Введите имя');if(bSet.has(n))return alert('Вы забанены');
-        if(p==='admin777')isAdm=true;else if(p!=='123')return alert('Неверный пароль');
+        if(p==='BOSS#88xZ')isAdm=true;else if(p!=='MTG#94kL')return alert('Неверный пароль');
         name=n;document.getElementById('login').style.display='none';
         if(isAdm)document.getElementById('st').textContent='в сети • Вы Админ 👑';
       };
