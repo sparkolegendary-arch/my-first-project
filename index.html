@@ -83,9 +83,9 @@
   </form>
   <script>
     const s=document.createElement('script');
-    s.src='https://jsdelivr.net';
+    s.src=atob('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9ndW4vZ3VuLmpz');
     s.onload=()=>{
-      const gun=Gun(['https://herokuapp.com']);
+      const gun=Gun([atob('aHR0cHM6Ly9ndW4tbWFuaGF0dGFuLmhlcm9rdWFwcC5jb20vZ3Vu')]);
       const app=gun.get('metatg-v14-2026'),rdb=app.get('rooms'),bans=app.get('ban'),sdb=app.get('stars');
       let name='',adm=false,stars=0,bSet=new Set(),cur='',chat=null,seen={};
       rdb.get('gen').put({t:'Основной закрытый чат',p:'',o:'Админ'});
