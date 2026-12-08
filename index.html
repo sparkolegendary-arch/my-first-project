@@ -169,7 +169,132 @@
 
   <div id="chat-list"></div>
   <button class="fab" onclick="createNewChat()">✎</button>
+</div><div id="chat-view">
+  <header>
+    <button class="btn-icon" id="back">←</button>
+    <div class="header-info">
+      <div class="header-title" id="chat-title">Чат</div>
+      <div class="header-sub" id="chat-status">в сети</div>
+    </div>
+    <button class="btn-icon" onclick="sendGeo()">📍</button>
+    <button class="btn-icon" onclick="toggleTimer()" id="timer-btn">⏱</button>
+  </header>
+  <div class="pinned-bar" id="pinned-bar">
+    <span id="pinned-text">📌 Закреп</span>
+    <span style="cursor:pointer;" onclick="unpinMsg()">✕</span>
+  </div>
+  <div id="chat-box"></div>
+  <div id="gifts">
+    <span class="gift-item" onclick="send('','','🎁')">🎁</span>
+    <span class="gift-item" onclick="send('','','🌹')">🌹</span>
+    <span class="gift-item" onclick="send('','','💎')">💎</span>
+    <span class="gift-item" onclick="send('','','🚀')">🚀</span>
+  </div>
+  <div class="edit-banner" id="edit-banner">
+    <span>✎ Редактирование</span>
+    <span style="cursor:pointer;" onclick="cancelEdit()">✕</span>
+  </div>
+  <form id="f">
+    <label class="btn-icon" style="cursor:pointer;">📎<input type="file" id="file" accept="image/*" style="display:none;"></label>
+    <button type="button" class="btn-icon" id="gbtn">🎁</button>
+    <input type="text" id="inp" placeholder="Сообщение..." autocomplete="off">
+    <button type="button" class="btn-icon" onclick="sendVoice()">🎤</button>
+    <button type="submit" class="send-btn">➤</button>
+  </form>
 </div>
+
+<div class="modal-bg" id="msg-modal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="react-bar">
+      <span onclick="addReaction('❤️')">❤️</span>
+      <span onclick="addReaction('🔥')">🔥</span>
+      <span onclick="addReaction('👍')">👍</span>
+      <span onclick="addReaction('😂')">😂</span>
+    </div>
+    <div class="menu-opt" onclick="startEdit()">✎ Изменить</div>
+    <div class="menu-opt" onclick="pinSelected()">📌 Закрепить</div>
+    <div class="menu-opt" onclick="translateSelected()">🌐 Перевести</div>
+    <div class="menu-opt" style="color:#ff5252;" onclick="deleteSelected()">🗑 Удалить у всех</div>
+  </div>
+</div>
+
+<div class="modal-bg" id="set-modal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <h3>Настройки</h3>
+    <div class="menu-opt" onclick="toggleHideOnline()">👁 Скрыть онлайн: <b id="st-online">Нет</b></div>
+    <div class="menu-opt" onclick="setPasscode()">🔐 Код-пароль</div>
+    <div class="menu-opt" style="color:#ff5252;" onclick="clearCache()">🧹 Очистить кэш</div>
+    <div class="menu-opt" onclick="closeModals()">Закрыть</div>
+  </div>
+</div>
+
+<script>
+let cur='', curFolder='all', editId=null, selectedMsgId=null, autoDeleteSec=0;
+const defaultChats=[
+  {id:'saved',name:'Избранное',type:'saved',color:'linear-gradient(135deg,#4facfe,#00f2fe)',icon:'🔖',online:false},
+  {id:'u1',name:'Общий чат семьи',type:'personal',color:'linear-gradient(135deg,#ff758c,#ff7eb3)',icon:'👨‍👩‍👧‍👦',online:true}
+];
+function getChats(){try{return JSON.parse(localStorage.getItem('mtg_chats'))||defaultChats;}catch(e){return defaultChats;}}
+function getMsgs(id){try{return JSON.parse(localStorage.getItem('mtg_'+id))||[];}catch(e){return [];}}
+function formatText(t){
+  if(!t)return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\|\|(.*?)\|\|/g,'<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>')
+    .replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>').replace(/`(.*?)`/g,'<code>$1</code>');
+}
+function renderChats(){
+  const list=document.getElementById('chat-list'),q=document.getElementById('search').value.toLowerCase();
+  list.innerHTML='';
+  getChats().forEach(c=>{
+    if(curFolder!=='all'&&c.type!==curFolder)return;
+    const msgs=getMsgs(c.id),last=msgs[msgs.length-1];
+    const lastText=last?(last.gift?'Подарок '+last.gift:last.voice?'🎤 Голосовое':last.img?'🖼 Фото':last.txt):'Нет сообщений';
+    if(q&&!c.name.toLowerCase().includes(q)&&!String(lastText).toLowerCase().includes(q))return;
+    const div=document.createElement('div');div.className='chat-item';
+    div.onclick=()=>openR(c.id,c.name,c.online);
+    div.innerHTML='<div class="avatar" style="background:'+c.color+'">'+c.icon+(c.online?'<div class="online-dot"></div>':'')+'</div>'+
+      '<div class="chat-meta"><div class="chat-row"><div class="chat-name">'+c.name+'</div><div class="chat-time">'+(last&&last.time?last.time:'')+'</div></div>'+
+      '<div class="chat-row"><div class="chat-preview">'+lastText+'</div>'+(msgs.length?'<span class="badge">'+msgs.length+'</span>':'')+'</div></div>';
+    list.appendChild(div);
+  });
+}
+function setFolder(f,el){curFolder=f;document.querySelectorAll('.folder-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderChats();}
+function openR(id,title,online){
+  cur=id;document.getElementById('main-screen').style.display='none';document.getElementById('chat-view').style.display='flex';
+  document.getElementById('chat-title').innerText=title;
+  document.getElementById('chat-status').innerText=id==='saved'?'облако':(online&&localStorage.getItem('mtg_hide_online')!=='1'?'в сети':'был(а) недавно');
+  renderMessages();
+}
+document.getElementById('back').onclick=()=>{cur='';cancelEdit();document.getElementById('chat-view').style.display='none';document.getElementById('main-screen').style.display='flex';document.getElementById('gifts').style.display='none';renderChats();};
+function renderMessages(){
+  const box=document.getElementById('chat-box'),local=getMsgs(cur),pin=localStorage.getItem('mtg_pin_'+cur),pinBar=document.getElementById('pinned-bar');
+  if(pin){pinBar.style.display='flex';document.getElementById('pinned-text').innerText='📌 '+pin;}else{pinBar.style.display='none';}
+  box.innerHTML='';
+  local.forEach(m=>{
+    const d=document.createElement('div');d.className='msg '+(m.in?'in':'out');
+    d.onclick=(e)=>{if(e.target.classList.contains('spoiler')||e.target.tagName==='BUTTON')return;selectedMsgId=m.id;document.getElementById('msg-modal').style.display='flex';};
+    let content=m.gift?'<div style="font-size:44px;text-align:center;">'+m.gift+'</div>':m.voice?'<div>🎤 Голосовое <button onclick="alert(\'Расшифровка: Голосовое\')" style="background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;">->A</button></div>':'<div>'+formatText(m.txt)+'</div>';
+    if(m.img)content+='<img src="'+m.img+'" class="msg-img">';
+    let rHtml=(m.reacts&&m.reacts.length)?'<div class="reactions">'+m.reacts.map(r=>'<span class="react-pill">'+r+'</span>').join('')+'</div>':'';
+    d.innerHTML=content+rHtml+'<div class="msg-footer">'+(m.timer?'⏱ ':'')+(m.edited?'изм. ':'')+(m.time||'')+' ✓✓</div>';
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function send(txt,img,gift,voice){
+  img=img||'';gift=gift||'';voice=!!voice;if(!cur||(!txt&&!img&&!gift&&!voice))return;
+  let local=getMsgs(cur),now=new Date(),timeStr=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(editId){local=local.map(m=>String(m.id)===String(editId)?Object.assign({},m,{txt:txt,edited:true}):m);cancelEdit();}
+  else{
+    const msgId=String(Date.now())+'_'+Math.floor(Math.random()*10000);
+    local.push({id:msgId,txt:txt,img:img,gift:gift,voice:voice,time:timeStr,timer:autoDeleteSec>0,reacts:[]});
+    if(autoDeleteSec>0){const cId=cur;setTimeout(()=>{localStorage.setItem('mtg_'+cId,JSON.stringify(getMsgs(cId).filter(x=>String(x.id)!==String(msgId))));if(cur===cId)renderMessages();},autoDeleteSec*1000);}
+  }
+  localStorage.setItem('mtg_'+cur,JSON.stringify(local));document.getElementById('inp').value='';renderMessages();
+}
+document.getElementById('f').onsubmit=(e)=>{e.preventDefault();send(document.getElementById('inp').value.trim());};
+document.getElementById('gbtn').onclick=()=>{const g=document.getElementById('gifts');g.style.display=g.style.display==='flex'?'none':'flex';};
+  
 document.getElementById('file').onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
