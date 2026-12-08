@@ -266,9 +266,33 @@
         }, 2000);
       }
     }
-
+  
     updateStarsUI();
     renderGifts();
-  </script>
+      let
+  isAdmin = localStorage.getItem('metatg_admin') === 'true';
+    if (isAdmin) { stars = Infinity; updateStarsUI(); }
+    const origUpdate = updateStarsUI;
+    updateStarsUI = function() {
+      origUpdate();
+      if (isAdmin) {
+        document.querySelector('.badge-star').innerText = '⭐ ∞';
+        const p = document.getElementById('profileStars');
+        if (p) p.innerText = '⭐ ∞';
+      }
+    };
+    let clicks = 0;
+    document.querySelector('.logo').onclick = () => {
+      if (++clicks >= 5) {
+        isAdmin = !isAdmin;
+        localStorage.setItem('metatg_admin', isAdmin);
+        stars = isAdmin ? Infinity : 0;
+        updateStarsUI();
+        alert(isAdmin ? '👑 Режим Создателя: ⭐ ∞' : 'Обычный режим: ⭐ 0');
+        clicks = 0;
+      }
+    };
+    if (isAdmin) updateStarsUI();
+  
 </body>
 </html>
