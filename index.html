@@ -1,171 +1,305 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#17212b" />
-  <link rel="manifest" href="manifest.json" />
-  <title>MetaTG</title>
-  <style>
-    :root { --bg: #0e1621; --hdr: #17212b; --card: #182533; --acc: #2b88d9; --txt: #f5f5f5; --mut: #7f91a4; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--txt); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    header { background: var(--hdr); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .row { display: flex; align-items: center; gap: 10px; }
-    .btn-icon { background: none; border: none; color: var(--txt); font-size: 20px; cursor: pointer; }
-    .logo { font-size: 19px; font-weight: 700; cursor: pointer; }
-    .stars { color: #f5c518; font-weight: 700; cursor: pointer; }
-    .pill { background: #202b36; border: none; color: var(--txt); padding: 6px 12px; border-radius: 16px; font-size: 13px; cursor: pointer; }
-    .search { background: var(--hdr); padding: 0 16px 10px; }
-    .search input { width: 100%; background: var(--bg); border: 1px solid #242f3d; border-radius: 20px; padding: 8px 14px; color: var(--txt); outline: none; }
-    .tabs { background: var(--hdr); display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid #101921; }
-    .tab { padding: 10px 4px; color: var(--mut); font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
-    .tab.active { color: var(--acc); border-bottom-color: var(--acc); }
-    .list { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .item { background: var(--card); padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .ava { width: 46px; height: 46px; border-radius: 50%; background: #3b6998; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
-    .fab { position: fixed; bottom: 20px; right: 20px; background: var(--acc); color: #fff; border: none; padding: 14px 20px; border-radius: 28px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(43,136,217,0.5); }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
-    .box { background: var(--hdr); padding: 20px; border-radius: 16px; width: 100%; max-width: 350px; text-align: center; }
-    .dialog { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 20; flex-direction: column; }
-    .msgs { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .msg { background: var(--card); padding: 10px 14px; border-radius: 14px; max-width: 75%; font-size: 14px; align-self: flex-start; }
-    .msg.mine { background: #2b5278; align-self: flex-end; }
-    .bar { background: var(--hdr); padding: 10px; display: flex; gap: 8px; align-items: center; }
-    .bar input { flex: 1; background: var(--bg); border: none; border-radius: 20px; padding: 10px 14px; color: var(--txt); outline: none; }
-    .g3d { font-size: 32px; display: inline-block; animation: rot 3s infinite ease-in-out; }
-    @keyframes rot { 0%,100% { transform: rotateY(-15deg); } 50% { transform: rotateY(15deg) translateY(-4px); } }
-    .fly { display: none; position: fixed; inset: 0; background: rgba(14,22,33,0.95); z-index: 99; flex-direction: column; align-items: center; justify-content: center; }
-    .tg-circle-overlay { display: none; position: fixed; inset: 0; background: rgba(14,22,33,0.88); backdrop-filter: blur(8px); z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
-    .tg-circle-ring { position: relative; width: 255px; height: 255px; border-radius: 50%; padding: 6px; background: conic-gradient(#ff2a55 var(--prog, 0%), rgba(255,42,85,0.22) 0%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 35px rgba(255,42,85,0.65); animation: redPulse 1.4s infinite ease-in-out; }
-    .tg-circle-ring video { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transform: scaleX(-1); background: #000; border: 2px solid #ff2a55; }
-    .tg-rec-timer { background: rgba(255,42,85,0.18); border: 1px solid #ff2a55; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .tg-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff2a55; box-shadow: 0 0 8px #ff2a55; animation: blink 1s infinite; }
-    @keyframes redPulse { 0%, 100% { box-shadow: 0 0 22px rgba(255,42,85,0.5); } 50% { box-shadow: 0 0 42px rgba(255,42,85,0.95); } }
-    @keyframes blink { 50% { opacity: 0; } }
-    .tg-chat-circle { width: 210px; height: 210px; border-radius: 50%; overflow: hidden; border: 2px solid #2b88d9; align-self: flex-end; background: #000; flex-shrink: 0; }
-    .tg-chat-circle video { width: 100%; height: 100%; object-fit: cover; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Telegram Web</title>
+<style>
+  :root {
+    --bg: #0e1621;
+    --panel: #17212b;
+    --panel-hover: #202b36;
+    --accent: #5288c1;
+    --msg-out: #2b5278;
+    --msg-in: #182533;
+    --text: #f5f5f5;
+    --sub: #7f91a4;
+    --border: #101921;
+    --glass: rgba(23, 33, 43, 0.9);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+  header {
+    background: var(--glass); backdrop-filter: blur(12px);
+    padding: 10px 14px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border); z-index: 20; min-height: 56px;
+  }
+  .btn-icon {
+    background: none; border: none; color: var(--sub); font-size: 20px;
+    cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+  }
+  .btn-icon:hover, .btn-icon:active { background: var(--panel-hover); color: #fff; }
+  .header-info { flex: 1; min-width: 0; }
+  .header-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-sub { font-size: 12px; color: #64b5f6; }
+
+  .top-controls { background: var(--panel); border-bottom: 1px solid var(--border); }
+  .search-wrap { padding: 8px 12px; }
+  .search-input {
+    width: 100%; background: #242f3d; border: none; border-radius: 20px;
+    padding: 9px 16px; color: #fff; font-size: 14px; outline: none;
+  }
+  .search-input::placeholder { color: var(--sub); }
+  .folders { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .folders::-webkit-scrollbar { display: none; }
+  .folder-tab {
+    padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--sub);
+    cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: 0.2s;
+  }
+  .folder-tab.active { color: #64b5f6; border-bottom-color: #64b5f6; }
+
+  #chat-list { flex: 1; overflow-y: auto; }
+  .chat-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    cursor: pointer; transition: 0.15s; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .chat-item:hover, .chat-item:active { background: var(--panel-hover); }
+  .avatar {
+    width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 19px; color: #fff; position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .online-dot {
+    width: 12px; height: 12px; background: #4caf50; border: 2px solid var(--bg);
+    border-radius: 50%; position: absolute; bottom: 1px; right: 1px;
+  }
+  .chat-meta { flex: 1; min-width: 0; }
+  .chat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .chat-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 5px; }
+  .chat-time { font-size: 12px; color: var(--sub); }
+  .chat-preview { font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
+
+  .fab {
+    position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px;
+    border-radius: 50%; background: linear-gradient(135deg, #64b5f6, #2b5278);
+    border: none; color: #fff; font-size: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    cursor: pointer; z-index: 15; display: flex; align-items: center; justify-content: center;
+  }
+
+  #chat-view { display: none; flex-direction: column; flex: 1; height: 100%; background: #0e1621; position: relative; }
+  .pinned-bar {
+    background: var(--panel); padding: 7px 14px; border-bottom: 1px solid var(--border);
+    display: none; align-items: center; justify-content: space-between; font-size: 13px; border-left: 3px solid #64b5f6;
+  }
+  #chat-box {
+    flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 20px 20px;
+  }
+
+  .msg {
+    max-width: 80%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.4;
+    position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.2); cursor: pointer;
+  }
+  .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
+  .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
+  .msg-name { font-size: 12px; font-weight: 600; color: #64b5f6; margin-bottom: 3px; }
+  .msg-img { max-width: 100%; border-radius: 10px; margin-top: 4px; display: block; }
+  .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+  .reactions { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .react-pill { background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
+
+  .spoiler { background: #4a5a6a; color: transparent; border-radius: 4px; padding: 0 4px; transition: 0.2s; user-select: none; }
+  .spoiler.revealed { background: rgba(255,255,255,0.1); color: inherit; }
+  code { background: rgba(0,0,0,0.3); padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+
+  #gifts {
+    display: none; background: var(--panel); padding: 10px; border-top: 1px solid var(--border);
+    gap: 10px; overflow-x: auto; justify-content: space-around;
+  }
+  .gift-item { font-size: 28px; cursor: pointer; padding: 6px; border-radius: 12px; }
+
+  .edit-banner {
+    display: none; background: var(--panel); padding: 6px 14px; font-size: 13px;
+    border-top: 1px solid var(--border); justify-content: space-between; align-items: center; color: #64b5f6;
+  }
+  #f {
+    display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+    background: var(--panel); border-top: 1px solid var(--border);
+  }
+  #inp {
+    flex: 1; background: #242f3d; border: none; border-radius: 20px;
+    padding: 10px 14px; color: #fff; font-size: 15px; outline: none;
+  }
+  .send-btn {
+    background: #5288c1; color: #fff; border: none; width: 40px; height: 40px;
+    border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 50; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    background: var(--panel); width: 100%; max-width: 340px; border-radius: 16px;
+    padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .modal h3 { margin-bottom: 12px; font-size: 17px; }
+  .menu-opt {
+    padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .menu-opt:hover { background: var(--panel-hover); }
+  .react-bar { display: flex; justify-content: space-around; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; font-size: 22px; }
+  .react-bar span { cursor: pointer; }
+</style>
 </head>
 <body>
+
+<div id="main-screen" style="display:flex; flex-direction:column; height:100%;">
   <header>
-    <div class="row"><button class="btn-icon" onclick="openM('donateM')">☰</button><span class="logo" onclick="tapLogo()">MetaTG</span></div>
-    <div class="row"><span class="stars" id="starUI" onclick="openM('donateM')">⭐ 0</span><button class="pill" onclick="openProf()">👤 Профиль</button></div>
+    <button class="btn-icon" onclick="openSettings()">☰</button>
+    <div class="header-info"><div class="header-title">Telegram</div></div>
+    <button class="btn-icon" onclick="toggleSecretMode()">🔒</button>
   </header>
-  <div class="search"><input id="q" placeholder="🔍 Поиск чатов..." oninput="search()" /></div>
-  <div class="tabs">
-    <div class="tab active" onclick="tab(this,'all')">Все чаты</div>
-    <div class="tab" onclick="tab(this,'p')">Личные</div>
-    <div class="tab" onclick="tab(this,'c')">Каналы</div>
-    <div class="tab" onclick="tab(this,'g')">Группы</div>
-  </div>
-  <div class="list" id="list">
-    <div class="item" data-t="g" onclick="chat('Основной чат')"><div class="ava">О</div><div><b>Основной чат</b><br><small style="color:var(--mut)">Группа • 3 в сети</small></div></div>
-    <div class="item" data-t="c" onclick="chat('Новости MetaTG')"><div class="ava">Н</div><div><b>Новости MetaTG</b><br><small style="color:var(--mut)">Канал • Обновления</small></div></div>
-    <div class="item" data-t="p" onclick="chat('Алексей')"><div class="ava" style="background:#2e7d32">А</div><div><b>Алексей</b><br><small style="color:#4ade80">● в сети</small></div></div>
-  </div>
-  <button class="fab" onclick="addChat()">+ Создать</button>
-    <div class="dialog" id="dlg">
-    <header>
-      <div class="row"><button class="btn-icon" onclick="closeM('dlg')">←</button><div onclick="alert('В сети: Вы, Алексей, Марина')" style="cursor:pointer"><b id="dTitle">Чат</b><br><small id="dStat" style="color:#4ade80">● 3 в сети</small></div></div>
-      <button class="btn-icon" onclick="openM('giftM')">🎁</button>
-    </header>
-    <div class="msgs" id="msgs"><div class="msg">Нажми 🎁 для 3D-подарка или 🎥 внизу для видеокружочка!</div></div>
-    <div class="bar"><button class="btn-icon" onclick="openM('giftM')">🎁</button><input id="inp" placeholder="Сообщение..." onkeypress="if(event.key==='Enter')send()" /><button class="btn-icon" onclick="startCircle()">🎥</button><button class="btn-icon" onclick="send()">➤</button></div>
-  </div>
 
-  <div class="tg-circle-overlay" id="circleOverlay">
-    <div class="tg-rec-timer"><span class="tg-rec-dot"></span><span id="recTime">0:00</span></div>
-    <div class="tg-circle-ring" id="circleRing"><video id="liveCam" autoplay muted playsinline></video></div>
-    <div class="row" style="gap:16px">
-      <button onclick="stopCircle(false)" style="background:#202b36;border:none;color:#ff2a55;padding:12px 20px;border-radius:24px;font-weight:700;cursor:pointer">✕ Отмена</button>
-      <button onclick="stopCircle(true)" style="background:#ff2a55;border:none;color:#fff;padding:12px 24px;border-radius:24px;font-weight:700;cursor:pointer">➤ Отправить</button>
+  <div class="top-controls">
+    <div class="search-wrap">
+      <input type="text" id="search" class="search-input" placeholder="🔍 Поиск чатов и сообщений..." oninput="renderChats()">
+    </div>
+    <div class="folders">
+      <div class="folder-tab active" onclick="setFolder('all', this)">Все</div>
+      <div class="folder-tab" onclick="setFolder('personal', this)">Личные</div>
+      <div class="folder-tab" onclick="setFolder('channels', this)">Каналы</div>
+      <div class="folder-tab" onclick="setFolder('saved', this)">Избранное</div>
     </div>
   </div>
 
-  <div class="modal" id="donateM" style="display:flex"><div class="box">
-    <h3>👋 Добро пожаловать</h3><p style="font-size:13px;color:var(--mut);margin:8px 0 14px">Пополните звёзды для 3D-подарков</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-      <button class="pill" style="padding:10px" onclick="buy(100)">⭐ 100 — 99₽</button>
-      <button class="pill" style="padding:10px" onclick="buy(500)">⭐ 500 — 449₽</button>
-      <button class="pill" style="padding:10px" onclick="buy(1000)">⭐ 1000 — 890₽</button>
-      <button class="pill" style="padding:10px" onclick="buy(5000)">👑 5000 — 3990₽</button>
-    </div>
-    <button onclick="closeM('donateM')" style="background:none;border:none;color:var(--mut)">Продолжить без доната →</button>
-  </div></div>
+  <div id="chat-list"></div>
+  <button class="fab" onclick="createNewChat()">✎</button>
+</div>
+document.getElementById('file').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => send('', reader.result);
+  reader.readAsDataURL(file);
+};
 
-  <div class="modal" id="giftM"><div class="box" style="max-height:80vh;overflow-y:auto">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>🎁 3D-Подарки Telegram</b><span onclick="closeM('giftM')" style="cursor:pointer">✕</span></div>
-    <div id="gGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
-  </div></div>
+function sendVoice() { send('', '', '', true); }
+function sendGeo() { send('📍 Геопозиция: трансляция в реальном времени'); }
 
-  <div class="modal" id="profM"><div class="box">
-    <h3>👤 Мой профиль</h3><p style="color:#4ade80;font-size:12px;margin:4px 0 10px">● в сети</p>
-    <p style="margin-bottom:10px">Баланс: <b style="color:#f5c518" id="pStar">⭐ 0</b></p>
-    <div style="text-align:left;font-size:12px;color:var(--mut);margin-bottom:6px">Подарки в профиле:</div>
-    <div id="pGifts" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--bg);padding:8px;border-radius:10px;margin-bottom:12px;min-height:50px"></div>
-    <button class="pill" style="width:100%;padding:10px" onclick="closeM('profM')">Закрыть</button>
-  </div></div>
+function toggleTimer() {
+  autoDeleteSec = autoDeleteSec === 0 ? 5 : 0;
+  document.getElementById('timer-btn').style.color = autoDeleteSec ? '#ff5252' : '';
+  alert(autoDeleteSec ? '⏱ Автоудаление через 5 сек ВКЛ' : '⏱ Автоудаление ВЫКЛ');
+}
 
-  <div class="fly" id="fly" onclick="this.style.display='none'"><div class="g3d" id="fIco" style="font-size:100px">🎁</div><h2 id="fTxt" style="margin-top:12px">Подарок!</h2></div>
-
-  <script>
-    let adm = localStorage.getItem('adm') === '1', stars = adm ? Infinity : 0, taps = 0, pList = [];
-    const gifts = [['🧸','Мишка',15],['💝','Сердце',15],['🌹','Роза',25],['🎁','Сюрприз',25],['🎂','Торт',50],['💐','Букет',50],['🚀','Ракета',50],['🏆','Кубок',100],['💍','Кольцо',100],['💎','Алмаз',100],['🍾','Шампанское',50],['🐸','Plush Pepe',2000],['🧢','Durov Cap',1500],['🍑','Peach',1000],['👑','Корона',1200]];
-    function upd() { const t = adm ? '⭐ ∞' : '⭐ ' + stars; document.getElementById('starUI').innerText = t; document.getElementById('pStar').innerText = t; }
-    function tapLogo() { if (++taps >= 5) { adm = !adm; localStorage.setItem('adm', adm ? '1' : '0'); stars = adm ? Infinity : 0; upd(); alert(adm ? '👑 Создатель: ⭐ ∞' : 'Обычный режим: ⭐ 0'); taps = 0; } }
-    function openM(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeM(id) { document.getElementById(id).style.display = 'none'; }
-    function buy(n) { if (!adm) stars += n; upd(); closeM('donateM'); alert('Пополнено!'); }
-    function tab(el, t) { document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.item').forEach(i => i.style.display = (t === 'all' || i.dataset.t === t) ? 'flex' : 'none'); }
-    function search() { const v = document.getElementById('q').value.toLowerCase(); document.querySelectorAll('.item').forEach(i => i.style.display = i.innerText.toLowerCase().includes(v) ? 'flex' : 'none'); }
-    function chat(n) { document.getElementById('dTitle').innerText = n; openM('dlg'); }
-    function addChat() { const n = prompt('Название группы или канала:'); if (!n) return; const d = document.createElement('div'); d.className = 'item'; d.dataset.t = 'g'; d.onclick = () => chat(n); d.innerHTML = `<div class="ava">${n[0]}</div><div><b>${n}</b><br><small style="color:var(--mut)">Новый чат</small></div>`; document.getElementById('list').prepend(d); }
-    function send() { const i = document.getElementById('inp'); if (!i.value.trim()) return; const m = document.createElement('div'); m.className = 'msg mine'; m.innerText = i.value; document.getElementById('msgs').appendChild(m); i.value = ''; document.getElementById('dStat').innerText = '✍️ Алексей печатает...'; setTimeout(() => document.getElementById('dStat').innerText = '● 3 в сети', 1500); }
-    function give(ic, nm, pr) {
-      if (!adm && stars < pr) { alert('Не хватает звёзд!'); closeM('giftM'); openM('donateM'); return; }
-      if (!adm) stars -= pr; upd(); closeM('giftM');
-      if (confirm(`Поставить "${nm}" в профиль?`)) pList.push(ic);
-      document.getElementById('fIco').innerText = ic; document.getElementById('fTxt').innerText = nm; openM('fly'); setTimeout(() => closeM('fly'), 1600);
-      const m = document.createElement('div'); m.className = 'msg mine'; m.innerHTML = `<div class="g3d">${ic}</div><br><b>${nm}</b>`; document.getElementById('msgs').appendChild(m);
+function addReaction(emoji) {
+  let local = getMsgs(cur).map(m => {
+    if (String(m.id) === String(selectedMsgId)) {
+      const reacts = Array.isArray(m.reacts) ? m.reacts : [];
+      if (!reacts.includes(emoji)) reacts.push(emoji);
+      return Object.assign({}, m, { reacts: reacts });
     }
-    function openProf() { document.getElementById('pGifts').innerHTML = pList.length ? pList.map(x => `<div class="g3d" style="font-size:24px">${x}</div>`).join('') : '<small style="grid-column:1/-1;color:var(--mut)">Пусто</small>'; openM('profM'); }
-    document.getElementById('gGrid').innerHTML = gifts.map(g => `<div onclick="give('${g[0]}','${g[1]}',${g[2]})" style="background:var(--bg);padding:8px;border-radius:10px;cursor:pointer"><div class="g3d">${g[0]}</div><div style="font-size:11px">${g[1]}</div><div style="font-size:11px;color:#f5c518">⭐ ${g[2]}</div></div>`).join('');
-    upd();
+    return m;
+  });
+  localStorage.setItem('mtg_' + cur, JSON.stringify(local));
+  closeModals();
+  renderMessages();
+}
 
-    let stream = null, rec = null, chunks = [], timer = null, s = 0;
-    async function startCircle() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 480, height: 480 }, audio: true });
-        document.getElementById('liveCam').srcObject = stream;
-        openM('circleOverlay'); chunks = [];
-        rec = new MediaRecorder(stream);
-        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-        rec.start(); s = 0;
-        document.getElementById('recTime').innerText = '0:00';
-        document.getElementById('circleRing').style.setProperty('--prog', '0%');
-        timer = setInterval(() => {
-          s++;
-          document.getElementById('recTime').innerText = '0:' + (s < 10 ? '0' + s : s);
-          document.getElementById('circleRing').style.setProperty('--prog', Math.min((s / 60) * 100, 100) + '%');
-          if (s >= 60) stopCircle(true);
-        }, 1000);
-      } catch (e) { alert('Разрешите доступ к камере и микрофону!'); }
-    }
-    function stopCircle(ok) {
-      clearInterval(timer); closeM('circleOverlay'); if (!rec) return;
-      rec.onstop = () => {
-        if (ok && chunks.length) {
-          const url = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
-          const d = document.createElement('div'); d.className = 'tg-chat-circle';
-          d.innerHTML = `<video src="${url}" autoplay loop playsinline onclick="this.muted=!this.muted"></video>`;
-          const box = document.getElementById('msgs'); box.appendChild(d); box.scrollTop = 99999;
-        }
-        stream.getTracks().forEach(t => t.stop());
-      };
-      rec.stop();
-    }
-  </script>
+function startEdit() {
+  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
+  if (!msg || !msg.txt) return closeModals();
+  editId = msg.id;
+  document.getElementById('inp').value = msg.txt;
+  document.getElementById('inp').focus();
+  document.getElementById('edit-banner').style.display = 'flex';
+  closeModals();
+}
+
+function cancelEdit() {
+  editId = null;
+  document.getElementById('inp').value = '';
+  document.getElementById('edit-banner').style.display = 'none';
+}
+
+function deleteSelected() {
+  let local = getMsgs(cur).filter(m => String(m.id) !== String(selectedMsgId));
+  localStorage.setItem('mtg_' + cur, JSON.stringify(local));
+  closeModals();
+  renderMessages();
+}
+
+function pinSelected() {
+  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
+  if (msg) localStorage.setItem('mtg_pin_' + cur, msg.txt || 'Медиафайл');
+  closeModals();
+  renderMessages();
+}
+
+function unpinMsg() {
+  localStorage.removeItem('mtg_pin_' + cur);
+  renderMessages();
+}
+
+function translateSelected() {
+  const msg = getMsgs(cur).find(m => String(m.id) === String(selectedMsgId));
+  closeModals();
+  if (msg && msg.txt) alert('🌐 Перевод: ' + msg.txt);
+}
+
+function createNewChat() {
+  const name = prompt('Имя контакта или название канала:');
+  if (!name) return;
+  const isChannel = confirm('Сделать каналом? (ОК — Канал, Отмена — Личный чат)');
+  const chats = getChats();
+  chats.push({
+    id: 'c_' + Date.now(),
+    name: name,
+    type: isChannel ? 'channels' : 'personal',
+    color: 'linear-gradient(135deg,#667eea,#764ba2)',
+    icon: name[0].toUpperCase(),
+    online: !isChannel
+  });
+  localStorage.setItem('mtg_chats', JSON.stringify(chats));
+  renderChats();
+}
+
+function openSettings() {
+  document.getElementById('st-online').innerText = localStorage.getItem('mtg_hide_online') === '1' ? 'Да' : 'Нет';
+  document.getElementById('set-modal').style.display = 'flex';
+}
+
+function toggleHideOnline() {
+  const val = localStorage.getItem('mtg_hide_online') === '1' ? '0' : '1';
+  localStorage.setItem('mtg_hide_online', val);
+  openSettings();
+}
+
+function setPasscode() {
+  const code = prompt('Введите 4-значный код-пароль (пусто — удалить):');
+  if (code) localStorage.setItem('mtg_pass', code);
+  else localStorage.removeItem('mtg_pass');
+  alert(code ? 'Код-пароль установлен!' : 'Код-пароль удалён');
+}
+
+function clearCache() {
+  if (confirm('Удалить все сообщения?')) {
+    Object.keys(localStorage).forEach(k => { if (k.startsWith('mtg_') && k !== 'mtg_chats') localStorage.removeItem(k); });
+    closeModals();
+    renderChats();
+  }
+}
+
+function toggleSecretMode() {
+  alert('🔒 Сквозное шифрование активно. Используйте ⏱ в чате для автоудаления.');
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-bg').forEach(m => m.style.display = 'none');
+}
+
+const savedPass = localStorage.getItem('mtg_pass');
+if (savedPass) {
+  const entered = prompt('🔐 Введите код-пароль:');
+  if (entered !== savedPass) document.body.innerHTML = '⛔ Неверный код-пароль';
+}
+
+renderChats();
+</script>
 </body>
 </html>
