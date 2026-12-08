@@ -13,7 +13,7 @@ body{background:#0e1621;color:#fff;height:100dvh;display:flex;flex-direction:col
 #auth{position:fixed;inset:0;background:#0e1621;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px}
 .inp{width:100%;max-width:320px;padding:13px 16px;border-radius:12px;border:1px solid #2b3847;background:#17212b;color:#fff;font-size:16px;outline:none}
 .btn-p{width:100%;max-width:320px;padding:13px;border-radius:12px;border:none;background:#2b85e4;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
-#app{display:none;flex-direction:column;height:100%}
+#app{display:none;flex-direction:column;height:100%;position:relative}
 header{background:#17212b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #0b1118}
 .tabs{display:flex;background:#17212b;border-bottom:1px solid #0b1118;overflow-x:auto}
 .tab{padding:11px 16px;color:#7f91a4;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
@@ -29,7 +29,14 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
 #f{background:#17212b;padding:8px;display:none;align-items:center;gap:6px;border-top:1px solid #0b1118}
 .btn{background:none;border:none;color:#7f91a4;font-size:20px;padding:6px;cursor:pointer}
 #i{flex:1;background:#242f3d;border:none;border-radius:18px;padding:10px 14px;color:#fff;font-size:15px;outline:none}
-.logout-btn{background:#242f3d;border:none;color:#ff6b6b;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;margin-left:8px}
+.prof-pill{display:flex;align-items:center;gap:6px;background:#242f3d;padding:5px 10px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600}
+.fab{position:fixed;right:18px;bottom:22px;background:#2b85e4;color:#fff;border:none;border-radius:28px;padding:14px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(43,133,228,0.45);cursor:pointer;z-index:40;display:flex;align-items:center;gap:6px}
+.fab:active{transform:scale(0.95)}
+.modal{position:fixed;inset:0;background:rgba(9,14,20,0.88);z-index:80;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-card{background:#17212b;width:100%;max-width:360px;border-radius:20px;padding:20px;border:1px solid #2b3847;max-height:86dvh;overflow-y:auto}
+.prof-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.prof-gift{background:radial-gradient(circle at 50% 25%,rgba(255,213,79,0.25),#131c26 80%);border:1px solid rgba(255,213,79,0.4);border-radius:14px;padding:10px;text-align:center}
+.prof-gift svg{width:56px;height:56px;margin:0 auto 4px;display:block;animation:floatGift 2.5s ease-in-out infinite}
 #gifts{display:none;background:#141d26;padding:12px;grid-template-columns:repeat(2,1fr);gap:10px;border-top:1px solid #24303f}
 .gi{background:linear-gradient(145deg,#1e2a38,#151e28);padding:10px;border-radius:14px;text-align:center;cursor:pointer;border:1px solid rgba(255,215,0,0.25);transition:transform .15s}
 .gi:active{transform:scale(0.94)}
@@ -63,9 +70,9 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
       <button id="back" class="btn" style="display:none">←</button>
       <b id="title">MetaTG</b>
     </div>
-    <div style="display:flex;align-items:center">
+    <div style="display:flex;align-items:center;gap:8px">
       <div id="bal" style="color:#ffd54f;font-weight:600;font-size:14px">⭐ 0</div>
-      <button id="logout" class="logout-btn">Выйти</button>
+      <div id="open-prof" class="prof-pill">👤 Профиль</div>
     </div>
   </header>
   <div class="tabs" id="tabs">
@@ -74,6 +81,7 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
     <div class="tab" data-t="grp">Группы</div>
   </div>
   <div id="chat-list"></div>
+  <button id="fab-create" class="fab">+ Создать группу</button>
   <div id="chat-box"></div>
   <div id="gifts"></div>
   <form id="f">
@@ -82,6 +90,37 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
     <input type="text" id="i" placeholder="Сообщение...">
     <button type="submit" class="btn" style="color:#2b85e4">➤</button>
   </form>
+</div>
+<div id="prof-modal" class="modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b>Мой профиль</b>
+      <button onclick="document.getElementById('prof-modal').style.display='none'" class="btn">✕</button>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div id="prof-av" class="av" style="width:68px;height:68px;font-size:28px;margin:0 auto 8px;background:#2b85e4">А</div>
+      <div id="prof-name" style="font-size:18px;font-weight:700">Ник</div>
+      <div id="prof-role" style="font-size:12px;color:#64b5f6;margin-top:2px">Участник</div>
+      <div id="prof-stars" style="color:#ffd54f;font-weight:700;margin-top:6px">⭐ 0</div>
+    </div>
+    <div style="font-size:13px;font-weight:600;color:#8fa1b5;border-top:1px solid #2b3847;padding-top:10px">Мои подарки (<span id="gift-cnt">0</span>):</div>
+    <div id="prof-gifts" class="prof-grid"></div>
+    <button id="logout" style="width:100%;margin-top:16px;padding:11px;border-radius:12px;border:none;background:#2b1d24;color:#ff6b6b;font-weight:600;cursor:pointer">Выйти из аккаунта</button>
+  </div>
+</div>
+<div id="grp-modal" class="modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <b>Создать группу или канал</b>
+      <button onclick="document.getElementById('grp-modal').style.display='none'" class="btn">✕</button>
+    </div>
+    <input id="new-grp-name" class="inp" style="max-width:100%;margin-bottom:10px" placeholder="Название группы...">
+    <select id="new-grp-type" class="inp" style="max-width:100%;margin-bottom:14px">
+      <option value="grp">Группа (для общения)</option>
+      <option value="chan">Канал (для постов)</option>
+    </select>
+    <button id="save-grp" class="btn-p" style="max-width:100%">Создать</button>
+  </div>
 </div>
 <script>
   var APP_NAME = 'MetaTG';
@@ -95,9 +134,13 @@ var GIFTS={
   diamond:{name:'Кристалл Вечности',cost:40,rarity:'МИФИЧЕСКИЙ',svg:'<svg viewBox="0 0 120 120"><polygon points="35,25 85,25 106,50 60,102 14,50" fill="#00e5ff" stroke="#84ffff" stroke-width="2"/><polygon points="35,25 85,25 60,50" fill="#fff" opacity="0.55"/><polygon points="60,50 106,50 60,102" fill="#00838f" opacity="0.6"/></svg>'},
   bear:{name:'Плюшевый Мишка',cost:15,rarity:'РЕДКИЙ',svg:'<svg viewBox="0 0 120 120"><circle cx="34" cy="34" r="14" fill="#8d6e63"/><circle cx="86" cy="34" r="14" fill="#8d6e63"/><ellipse cx="60" cy="84" rx="28" ry="24" fill="#8d6e63"/><circle cx="60" cy="52" r="26" fill="#a1887f"/><ellipse cx="60" cy="58" rx="11" ry="8" fill="#ffe0b2"/><circle cx="60" cy="55" r="4" fill="#3e2723"/><circle cx="50" cy="46" r="3" fill="#111"/><circle cx="70" cy="46" r="3" fill="#111"/><path d="M52 78l8 7 8-7c4-4-3-8-8-3-5-5-12-1-8 3z" fill="#ff1744"/></svg>'}
 };
-var name='',adm=false,stars=0,cur='',seen={};
-var rooms=[{id:'gen',t:'Основной чат',type:'grp'},{id:'news',t:'Новости '+APP_NAME,type:'chan'},{id:'flood',t:'Флудилка',type:'grp'}];
+var name='',adm=false,stars=0,cur='',seen={},myGifts=[];
+var defaultRooms=[{id:'gen',t:'Основной чат',type:'grp'},{id:'news',t:'Новости '+APP_NAME,type:'chan'},{id:'flood',t:'Флудилка',type:'grp'}];
+var rooms=JSON.parse(localStorage.getItem('mtg_rooms')||'null')||defaultRooms;
+
 function ub(){document.getElementById('bal').textContent='⭐ '+(adm?'∞':stars);}
+function saveUser(){localStorage.setItem('mtg_user',JSON.stringify({name:name,adm:adm,stars:stars,gifts:myGifts}));}
+
 var giftsBox=document.getElementById('gifts');
 Object.keys(GIFTS).forEach(function(k){
   var g=GIFTS[k],el=document.createElement('div');
@@ -105,37 +148,84 @@ Object.keys(GIFTS).forEach(function(k){
   el.innerHTML=g.svg+'<div class="gi-title">'+g.name+'</div><div class="gi-cost">⭐ '+g.cost+'</div>';
   el.onclick=function(){
     if(!adm&&stars<g.cost)return alert('Не хватает звёзд!');
-    if(!adm){stars-=g.cost;ub();localStorage.setItem('mtg_user',JSON.stringify({name:name,adm:adm,stars:stars}));}
+    if(!adm){stars-=g.cost;ub();}
+    myGifts.push(k);saveUser();
     send('','',k);giftsBox.style.display='none';
   };
   giftsBox.appendChild(el);
 });
-function startApp(u,a,s){name=u;adm=a;stars=s;document.getElementById('auth').style.display='none';document.getElementById('app').style.display='flex';ub();renderRooms('all');}
+
+function startApp(u,a,s,g){
+  name=u;adm=a;stars=s;myGifts=g||[];
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').style.display='flex';
+  ub();renderRooms('all');
+}
 var saved=JSON.parse(localStorage.getItem('mtg_user')||'null');
-if(saved&&saved.name)startApp(saved.name,saved.adm,saved.stars);
+if(saved&&saved.name)startApp(saved.name,saved.adm,saved.stars,saved.gifts);
+
 document.getElementById('go').onclick=function(){
   var lv=document.getElementById('l').value.trim(),pv=document.getElementById('p').value.trim();
   if(!lv)return alert('Введите ник!');
   var a=false,s=0;if(lv==='Админ👑'&&pv==='Boss7799'){a=true;s='∞';}
-  localStorage.setItem('mtg_user',JSON.stringify({name:lv,adm:a,stars:s}));startApp(lv,a,s);
+  localStorage.setItem('mtg_user',JSON.stringify({name:lv,adm:a,stars:s,gifts:[]}));
+  startApp(lv,a,s,[]);
 };
+
+document.getElementById('open-prof').onclick=function(){
+  document.getElementById('prof-av').textContent=name[0].toUpperCase();
+  document.getElementById('prof-name').textContent=name;
+  document.getElementById('prof-role').textContent=adm?'Создатель / Администратор':'Участник мессенджера';
+  document.getElementById('prof-stars').textContent='⭐ '+(adm?'∞':stars);
+  document.getElementById('gift-cnt').textContent=myGifts.length;
+  var pg=document.getElementById('prof-gifts');pg.innerHTML='';
+  if(!myGifts.length){
+    pg.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#7f91a4;font-size:13px;padding:16px">Пока нет подарков</div>';
+  }else{
+    myGifts.forEach(function(k){
+      if(!GIFTS[k])return;var g=GIFTS[k],d=document.createElement('div');d.className='prof-gift';
+      d.innerHTML=g.svg+'<div style="font-size:12px;font-weight:700">'+g.name+'</div><div style="font-size:10px;color:#ffd54f">'+g.rarity+'</div>';
+      pg.appendChild(d);
+    });
+  }
+  document.getElementById('prof-modal').style.display='flex';
+};
+
 document.getElementById('logout').onclick=function(){localStorage.removeItem('mtg_user');location.reload();};
+
+document.getElementById('fab-create').onclick=function(){
+  document.getElementById('new-grp-name').value='';
+  document.getElementById('grp-modal').style.display='flex';
+};
+
+document.getElementById('save-grp').onclick=function(){
+  var t=document.getElementById('new-grp-name').value.trim();
+  var tp=document.getElementById('new-grp-type').value;
+  if(!t)return alert('Введите название!');
+  rooms.unshift({id:'r_'+Date.now(),t:t,type:tp});
+  localStorage.setItem('mtg_rooms',JSON.stringify(rooms));
+  document.getElementById('grp-modal').style.display='none';
+  renderRooms('all');
+};
+
 function renderRooms(f){
   var list=document.getElementById('chat-list');list.innerHTML='';
   rooms.filter(function(r){return f==='all'||r.type===f;}).forEach(function(r){
     var d=document.createElement('div');d.className='chat-item';
-    d.innerHTML='<div class="av">'+r.t[0]+'</div><div><b>'+r.t+'</b><div style="font-size:12px;color:#7f91a4">Нажмите, чтобы открыть</div></div>';
+    var sub=r.type==='chan'?'Канал':'Группа';
+    d.innerHTML='<div class="av">'+r.t[0].toUpperCase()+'</div><div><b>'+r.t+'</b><div style="font-size:12px;color:#7f91a4">'+sub+' • Нажмите, чтобы открыть</div></div>';
     d.onclick=function(){openR(r.id,r.t);};list.appendChild(d);
   });
 }
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});t.classList.add('active');renderRooms(t.dataset.t);};});
+
 function addMsg(m){
   if(!m||!m.id||seen[m.id])return;seen[m.id]=true;
   var box=document.getElementById('chat-box'),d=document.createElement('div');
   d.className='msg'+(m.u===name?' me':'');
   if(m.gift&&GIFTS[m.gift]){
     var g=GIFTS[m.gift];
-    d.innerHTML='<div class="msg-name">'+m.u+' отправил(а) подарок</div><div class="gift-card" onclick="var a=this.querySelector(\'.gift-anim\');a.classList.remove(\'pop\');void a.offsetWidth;a.classList.add(\'pop\')"><span class="spark" style="top:14%;left:18%"></span><span class="spark" style="top:22%;right:16%;animation-delay:.6s"></span><span class="spark" style="bottom:25%;left:15%;animation-delay:1s"></span><div class="gift-badge">'+g.rarity+' • ⭐'+g.cost+'</div><div class="gift-anim">'+g.svg+'</div><div class="gift-name">'+g.name+'</div><div class="gift-sub">Нажми, чтобы встряхнуть</div></div>';
+    d.innerHTML='<div class="msg-name">'+m.u+' отправил(а) подарок</div><div class="gift-card" onclick="var a=this.querySelector(\'.gift-anim\');a.classList.remove(\'pop\');void a.offsetWidth;a.classList.add(\'pop\')"><span class="spark" style="top:14%;left:18%"></span><span class="spark" style="top:22%;right:16%;animation-delay:.6s"></span><span class="spark" style="bottom:25%;left:15%;animation-delay:1s"></span><div class="gift-badge">'+g.rarity+' • ⭐'+g.cost+'</div><div class="gift-anim">'+g.svg+'</div><div class="gift-name">'+g.name+'</div><div class="gift-sub">Отображается в профиле</div></div>';
   }else{
     d.innerHTML='<div class="msg-name">'+m.u+'</div><div>'+(m.txt||'')+'</div>'+(m.img?'<img src="'+m.img+'">':'');
   }
@@ -143,12 +233,14 @@ function addMsg(m){
 }
 function openR(id,t){
   cur=id;seen={};document.getElementById('chat-list').style.display='none';document.getElementById('tabs').style.display='none';
+  document.getElementById('fab-create').style.display='none';
   document.getElementById('chat-box').style.display='flex';document.getElementById('chat-box').innerHTML='';
   document.getElementById('f').style.display='flex';document.getElementById('back').style.display='block';document.getElementById('title').textContent=t;
   JSON.parse(localStorage.getItem('mtg_'+cur)||'[]').forEach(addMsg);
 }
 document.getElementById('back').onclick=function(){
   cur='';document.getElementById('chat-list').style.display='flex';document.getElementById('tabs').style.display='flex';
+  document.getElementById('fab-create').style.display='flex';
   document.getElementById('chat-box').style.display='none';document.getElementById('f').style.display='none';
   document.getElementById('gifts').style.display='none';document.getElementById('back').style.display='none';document.getElementById('title').textContent=APP_NAME;
 };
