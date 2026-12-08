@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0e1621">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link id="manifest-link" rel="manifest">
 <title>MetaTG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -74,6 +78,20 @@ header{background:#17212b;padding:10px 14px;display:flex;align-items:center;just
 </div>
 
 <script>
+// Генерация манифеста и иконки для установки как приложение
+const iconSvg = `<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2b85e4"/><path d="M110 250l280-110-45 240-105-75-55 50v-75l165-145-205 125z" fill="#fff"/></svg>`;
+const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+const manifest = {
+  name: 'MetaTG',
+  short_name: 'MetaTG',
+  start_url: location.href,
+  display: 'standalone',
+  background_color: '#0e1621',
+  theme_color: '#0e1621',
+  icons: [{src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'}]
+};
+document.getElementById('manifest-link').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+
 let name = '', adm = false, stars = 100, cur = '', seen = {};
 const rooms = [
   {id: 'gen', t: 'Основной чат', type: 'grp'},
