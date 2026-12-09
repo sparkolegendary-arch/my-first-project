@@ -374,5 +374,10 @@
       renderChats();
     });
   </script>
-</body>
+</body><script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sv.js');
+  }
+</script>
+  
 </html>
