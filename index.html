@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Telegram Clone</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#17212b">
+  <title>Sparkol Messenger</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     body { background: #0e1621; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* ЭКРАН ВХОДА */
     .auth-screen { position: fixed; inset: 0; background: #0e1621; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
     .auth-screen.hidden { display: none; }
     .auth-card { width: 100%; max-width: 380px; background: #1f2c3a; border-radius: 26px; padding: 28px 22px; border: 1px solid rgba(255,255,255,0.08); text-align: center; }
@@ -22,7 +25,6 @@
     .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8e9ba8; margin-bottom: 16px; cursor: pointer; }
     .login-btn { width: 100%; background: linear-gradient(135deg, #3e99e8, #2481cc); border: none; border-radius: 14px; padding: 14px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
 
-    /* ШАПКА И ЭКРАНЫ */
     .top-bar { background: #17212b; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0e1621; flex-shrink: 0; }
     .top-title { font-size: 18px; font-weight: 700; }
     .stars-pill { background: rgba(255,193,7,0.18); border: 1px solid rgba(255,193,7,0.4); color: #ffd54f; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 14px; }
@@ -30,7 +32,6 @@
     .screen { flex: 1; overflow-y: auto; display: none; padding-bottom: 70px; }
     .screen.active { display: block; }
 
-    /* СПИСОК ЧАТОВ */
     .search-box { padding: 10px 14px; background: #17212b; }
     .search-input { width: 100%; background: #242f3d; border: none; border-radius: 18px; padding: 9px 15px; color: #fff; font-size: 14px; outline: none; }
     .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; }
@@ -41,7 +42,6 @@
     .chat-time { font-size: 12px; color: #708499; }
     .chat-last { font-size: 13px; color: #8e9ba8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ОКНО ЧАТА */
     .dialog-view { position: fixed; inset: 0; background: #0e1621; z-index: 200; display: none; flex-direction: column; }
     .dialog-view.open { display: flex; }
     .messages-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -50,7 +50,6 @@
     .msg.out { background: #2b5278; align-self: flex-end; border-bottom-right-radius: 4px; }
     .msg-time { font-size: 10px; color: rgba(255,255,255,0.55); text-align: right; margin-top: 3px; }
 
-    /* 3D-КАРТОЧКА ПОДАРКА В ЧАТЕ */
     .tg-gift-bubble { align-self: center; width: 230px; background: rgba(28,46,66,0.88); border: 1px solid rgba(106,179,243,0.25); border-radius: 22px; padding: 18px 16px 14px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.35); perspective: 800px; }
     .tg-gift-anim { font-size: 74px; line-height: 1.1; display: inline-block; margin-bottom: 10px; transform-style: preserve-3d; filter: drop-shadow(0 14px 16px rgba(0,0,0,0.55)); animation: tg3dSpin 3.6s ease-in-out infinite; }
     @keyframes tg3dSpin {
@@ -65,7 +64,6 @@
     .msg-input { flex: 1; background: #242f3d; border: none; border-radius: 20px; padding: 10px 15px; color: #fff; font-size: 15px; outline: none; }
     .send-btn { width: 40px; height: 40px; border-radius: 50%; background: #3e99e8; border: none; color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
 
-    /* МОДАЛЬНЫЕ ОКНА ПОДАРКОВ */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 300; display: none; align-items: flex-end; }
     .modal-bg.open { display: flex; }
     .sheet { width: 100%; background: #17212b; border-radius: 24px 24px 0 0; padding: 20px; max-height: 85dvh; overflow-y: auto; }
@@ -77,7 +75,6 @@
     .detail-row { display: flex; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .detail-row span:first-child { color: #8e9ba8; }
 
-    /* ПРОФИЛЬ И НИЖНЯЯ ПАНЕЛЬ */
     .card-box { background: #17212b; margin: 14px; border-radius: 16px; padding: 16px; }
     .row-btn { width: 100%; background: #242f3d; border: none; color: #fff; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 10px; cursor: pointer; text-align: left; }
     .row-btn.danger { color: #ff453a; background: rgba(255,59,48,0.12); }
@@ -209,8 +206,7 @@
     <button type="button" class="tg-tab" onclick="switchTab(this,'screenSettings','Настройки')"><span class="ico">⚙️</span><span>Настройки</span></button>
     <button type="button" class="tg-tab" onclick="switchTab(this,'screenProfile','Профиль')"><span class="ico">🪪</span><span>Профиль</span></button>
   </nav>
-
-  <script>
+    <script>
     let currentMode = 'phone', currentChatId = null, selectedGift = null, inspectedGift = null;
     const gifts = [['🧸','Мишка',15],['💝','Сердце',15],['🌹','Роза',25],['🎂','Торт',50],['🚀','Ракета',100],['💎','Алмаз',500]];
     let chats = JSON.parse(localStorage.getItem('tg_chats_v2')) || [
@@ -266,7 +262,8 @@
         const last = c.messages[c.messages.length - 1];
         const preview = last ? (last.giftData ? last.giftData.emoji + ' Подарок «' + last.giftData.name + '»' : last.text) : 'Нет сообщений';
         const html = '<div class="chat-item" onclick="openChat(\'' + c.id + '\')"><div class="avatar">' + c.name.charAt(0).toUpperCase() + '</div><div class="chat-info"><div class="chat-top"><span class="chat-name">' + c.name + '</span><span class="chat-time">' + (last ? last.time : '') + '</span></div><div class="chat-last">' + preview + '</div></div></div>';
-        list.innerHTML += html;        contacts.innerHTML += html;
+        list.innerHTML += html;
+        contacts.innerHTML += html;
       });
     }
 
@@ -274,10 +271,7 @@
       const name = prompt('Имя нового чата:');
       if (!name || !name.trim()) return;
       const nc = { id: 'c_' + Date.now(), name: name.trim(), messages: [] };
-      chats.unshift(nc);
-      saveAll();
-      renderChats();
-      openChat(nc.id);
+      chats.unshift(nc); saveAll(); renderChats(); openChat(nc.id);
     }
 
     function openChat(id) {
@@ -288,16 +282,10 @@
       document.getElementById('dialogView').classList.add('open');
       renderMessages();
     }
-
-    function closeChat() {
-      document.getElementById('dialogView').classList.remove('open');
-      currentChatId = null;
-      renderChats();
-    }
+    function closeChat() { document.getElementById('dialogView').classList.remove('open'); currentChatId = null; renderChats(); }
 
     function renderMessages() {
-      const c = chats.find(x => x.id === currentChatId);
-      const area = document.getElementById('messagesArea');
+      const c = chats.find(x => x.id === currentChatId), area = document.getElementById('messagesArea');
       area.innerHTML = c.messages.map((m, idx) => {
         if (m.giftData) {
           const g = m.giftData;
@@ -309,14 +297,11 @@
     }
 
     function sendMsg() {
-      const inp = document.getElementById('msgInput');
-      const text = inp.value.trim();
+      const inp = document.getElementById('msgInput'), text = inp.value.trim();
       if (!text || !currentChatId) return;
       const c = chats.find(x => x.id === currentChatId);
       c.messages.push({ text: text, out: true, time: new Date().toTimeString().slice(0, 5) });
-      saveAll();
-      inp.value = '';
-      renderMessages();
+      saveAll(); inp.value = ''; renderMessages();
     }
 
     function openGiftCatalog() {
@@ -341,19 +326,9 @@
       const anon = document.getElementById('giftAnonCheck').checked;
       const note = document.getElementById('giftCommentInput').value.trim();
       const sender = anon ? 'Аноним' : document.getElementById('profName').textContent;
-      const giftObj = {
-        id: 'g_' + Date.now(),
-        emoji: selectedGift[0],
-        name: selectedGift[1],
-        price: selectedGift[2],
-        from: sender,
-        note: note,
-        date: new Date().toLocaleDateString('ru-RU')
-      };
+      const giftObj = { id: 'g_' + Date.now(), emoji: selectedGift[0], name: selectedGift[1], price: selectedGift[2], from: sender, note: note, date: new Date().toLocaleDateString('ru-RU') };
       c.messages.push({ giftData: giftObj, out: true, time: new Date().toTimeString().slice(0, 5) });
-      saveAll();
-      document.getElementById('giftSetupModal').classList.remove('open');
-      renderMessages();
+      saveAll(); document.getElementById('giftSetupModal').classList.remove('open'); renderMessages();
     }
 
     function inspectGift(msgIdx) {
@@ -375,9 +350,7 @@
       const idx = profileGifts.findIndex(x => x.id === inspectedGift.id);
       if (idx >= 0) profileGifts.splice(idx, 1);
       else profileGifts.unshift(inspectedGift);
-      saveAll();
-      document.getElementById('giftInspectModal').classList.remove('open');
-      renderProfileGifts();
+      saveAll(); document.getElementById('giftInspectModal').classList.remove('open'); renderProfileGifts();
     }
 
     function renderProfileGifts() {
@@ -390,10 +363,7 @@
     }
 
     function clearAllHistory() {
-      if (confirm('Удалить все чаты?')) {
-        localStorage.removeItem('tg_chats_v2');
-        location.reload();
-      }
+      if (confirm('Удалить все чаты?')) { localStorage.removeItem('tg_chats_v2'); location.reload(); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -404,5 +374,3 @@
   </script>
 </body>
 </html>
-
-        
