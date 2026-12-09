@@ -2,233 +2,265 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мессенджер</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Telegram Clone</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0e1621; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    body { background: #0e1621; color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* Экран входа */
-    .auth-screen {
-      position: fixed; inset: 0; background: #0e1621;
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px; z-index: 1000;
-    }
+    /* ЭКРАН ВХОДА */
+    .auth-screen { position: fixed; inset: 0; background: #0e1621; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
     .auth-screen.hidden { display: none; }
-
-    .auth-card {
-      width: 100%; max-width: 380px; background: #1f2c3a;
-      border-radius: 26px; padding: 28px 22px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      text-align: center;
-    }
-    .logo-circle {
-      width: 72px; height: 72px; border-radius: 50%;
-      background: linear-gradient(135deg, #3e99e8, #2481cc);
-      margin: 0 auto 16px; display: flex; align-items: center;
-      justify-content: center; font-size: 32px;
-      box-shadow: 0 8px 24px rgba(62, 153, 232, 0.35);
-    }
+    .auth-card { width: 100%; max-width: 380px; background: #1f2c3a; border-radius: 26px; padding: 28px 22px; border: 1px solid rgba(255,255,255,0.08); text-align: center; }
+    .logo-circle { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #3e99e8, #2481cc); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
     .auth-card h2 { font-size: 22px; margin-bottom: 6px; }
-    .auth-card p { font-size: 13px; color: #8e9ba8; margin-bottom: 20px; }
+    .auth-card p { font-size: 13px; color: #8e9ba8; margin-bottom: 18px; }
+    .auth-tabs { display: flex; background: #17212b; border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+    .auth-tab { flex: 1; padding: 9px; border-radius: 11px; border: none; background: transparent; color: #8e9ba8; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .auth-tab.active { background: #2b5278; color: #fff; }
+    .auth-input { width: 100%; background: #17212b; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 13px 15px; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8e9ba8; margin-bottom: 16px; cursor: pointer; }
+    .login-btn { width: 100%; background: linear-gradient(135deg, #3e99e8, #2481cc); border: none; border-radius: 14px; padding: 14px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
 
-    /* Переключатель Телефон / Gmail */
-    .auth-tabs {
-      display: flex; background: #17212b; border-radius: 14px;
-      padding: 4px; margin-bottom: 16px;
-    }
-    .auth-tab {
-      flex: 1; padding: 9px; border-radius: 11px; border: none;
-      background: transparent; color: #8e9ba8; font-size: 13px;
-      font-weight: 600; cursor: pointer; transition: 0.2s;
-    }
-    .auth-tab.active { background: #2b5278; color: #ffffff; }
+    /* ВЕРХНЯЯ ПАНЕЛЬ */
+    .top-bar { background: #17212b; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #0e1621; flex-shrink: 0; }
+    .top-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .stars-pill { background: rgba(255,193,7,0.18); border: 1px solid rgba(255,193,7,0.4); color: #ffd54f; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 14px; }
+    .icon-btn { background: none; border: none; color: #5288c1; font-size: 22px; cursor: pointer; }
 
-    .auth-input {
-      width: 100%; background: #17212b;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px; padding: 13px 15px;
-      color: #ffffff; font-size: 15px; margin-bottom: 12px; outline: none;
-    }
-    .auth-input:focus { border-color: #3e99e8; }
+    /* ЭКРАНЫ */
+    .screen { flex: 1; overflow-y: auto; display: none; padding-bottom: 70px; }
+    .screen.active { display: block; }
 
-    .remember-row {
-      display: flex; align-items: center; gap: 8px; font-size: 13px;
-      color: #8e9ba8; margin-bottom: 18px; cursor: pointer; user-select: none;
-    }
-    .remember-row input { accent-color: #3e99e8; width: 16px; height: 16px; }
+    /* ПОИСК И ЧАТЫ */
+    .search-box { padding: 10px 14px; background: #17212b; }
+    .search-input { width: 100%; background: #242f3d; border: none; border-radius: 18px; padding: 9px 15px; color: #fff; font-size: 14px; outline: none; }
+    .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; }
+    .chat-item:active { background: #1f2c3a; }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #3e99e8, #2b5278); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .chat-info { flex: 1; min-width: 0; }
+    .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .chat-name { font-weight: 600; font-size: 15px; }
+    .chat-time { font-size: 12px; color: #708499; }
+    .chat-last { font-size: 13px; color: #8e9ba8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .login-btn {
-      width: 100%; background: linear-gradient(135deg, #3e99e8, #2481cc);
-      border: none; border-radius: 14px; padding: 14px;
-      color: #ffffff; font-size: 15px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(62, 153, 232, 0.35);
-    }
-    .login-btn:active { transform: scale(0.98); }
+    /* ОКНО ДИАЛОГА */
+    .dialog-view { position: fixed; inset: 0; background: #0e1621; z-index: 200; display: none; flex-direction: column; }
+    .dialog-view.open { display: flex; }
+    .messages-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 14px; line-height: 1.35; word-wrap: break-word; }
+    .msg.in { background: #182533; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.out { background: #2b5278; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg.gift { background: linear-gradient(135deg, #2b5278, #3e99e8); text-align: center; align-self: center; border-radius: 18px; padding: 14px 20px; }
+    .msg-time { font-size: 10px; color: rgba(255,255,255,0.55); text-align: right; margin-top: 3px; }
+    .input-bar { background: #17212b; padding: 8px 12px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #0e1621; }
+    .msg-input { flex: 1; background: #242f3d; border: none; border-radius: 20px; padding: 10px 15px; color: #fff; font-size: 15px; outline: none; }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; background: #3e99e8; border: none; color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
 
-    /* Верхняя панель мессенджера */
-    .top-bar {
-      background: #1f2c3a; padding: 14px 16px; display: flex;
-      align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .user-badge { display: flex; flex-direction: column; }
-    .user-badge span { font-size: 12px; color: #54a9eb; }
+    /* ПОДАРКИ И ПРОФИЛЬ */
+    .gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 300; display: none; align-items: flex-end; }
+    .gift-modal.open { display: flex; }
+    .gift-sheet { width: 100%; background: #17212b; border-radius: 22px 22px 0 0; padding: 20px; }
+    .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+    .gift-card { background: #242f3d; border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; }
+    .gift-emoji { font-size: 32px; margin-bottom: 4px; }
+    .gift-price { font-size: 12px; color: #ffd54f; font-weight: 700; }
+    .card-box { background: #17212b; margin: 14px; border-radius: 16px; padding: 16px; }
+    .row-btn { width: 100%; background: #242f3d; border: none; color: #fff; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 10px; cursor: pointer; text-align: left; }
+    .row-btn.danger { color: #ff453a; background: rgba(255,59,48,0.12); }
 
-    /* Бейдж бесконечных звёзд */
-    .infinite-stars-pill {
-      background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 152, 0, 0.15));
-      border: 1px solid rgba(255, 193, 7, 0.4);
-      color: #ffd54f; padding: 6px 14px; border-radius: 20px;
-      font-weight: 800; font-size: 15px; display: flex;
-      align-items: center; gap: 6px;
-      box-shadow: 0 0 15px rgba(255, 193, 7, 0.2);
-    }
-
-    .main-content {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 20px; text-align: center; gap: 16px;
-    }
-    .test-gift-btn {
-      background: #2b5278; border: none; color: #fff;
-      padding: 14px 22px; border-radius: 16px;
-      font-size: 15px; font-weight: 600; cursor: pointer;
-    }
-    .logout-btn {
-      background: rgba(255, 59, 48, 0.15);
-      border: 1px solid rgba(255, 59, 48, 0.4);
-      color: #ff453a; padding: 10px 18px;
-      border-radius: 12px; font-size: 13px; cursor: pointer;
-    }
+    /* НИЖНЕЕ МЕНЮ TELEGRAM */
+    .tg-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: #17212b; border-top: 1px solid #0e1621; display: flex; z-index: 100; }
+    .tg-tab { flex: 1; background: none; border: none; color: #708499; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; cursor: pointer; }
+    .tg-tab.active { color: #5288c1; }
+    .tg-tab span.ico { font-size: 20px; }
   </style>
 </head>
 <body>
-
-  <!-- 1. Экран входа -->
-  <div class="auth-screen" id="authScreen">
+    <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="logo-circle">✈️</div>
       <h2>Вход в мессенджер</h2>
-      <p>Выберите удобный способ авторизации</p>
-
+      <p>Выберите способ авторизации</p>
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabPhone" onclick="switchAuthMode('phone')">По номеру</button>
         <button type="button" class="auth-tab" id="tabGmail" onclick="switchAuthMode('gmail')">По Gmail</button>
       </div>
-
       <input type="text" class="auth-input" id="userNameInput" placeholder="Ваше имя (например, Alim)">
       <input type="tel" class="auth-input" id="userLoginInput" placeholder="+7 (999) 000-00-00">
-
-      <label class="remember-row">
-        <input type="checkbox" id="rememberMe" checked>
-        Запомнить меня на этом устройстве
-      </label>
-
+      <label class="remember-row"><input type="checkbox" id="rememberMe" checked> Запомнить меня</label>
       <button type="button" class="login-btn" onclick="handleLogin()">Войти и получить ⭐ ∞</button>
     </div>
   </div>
 
-  <!-- 2. Основной экран после входа -->
   <div class="top-bar">
-    <div class="user-badge">
-      <strong id="displayUserName">Пользователь</strong>
-      <span id="displayUserLogin">в сети</span>
-    </div>
-    <div class="infinite-stars-pill" title="Бесконечные звёзды">
-      ⭐ <span id="starBalance">∞</span>
+    <div class="top-title" id="headerTitle">Чаты</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="stars-pill">⭐ ∞</div>
+      <button type="button" class="icon-btn" onclick="createNewChat()">＋</button>
     </div>
   </div>
 
-  <div class="main-content">
-    <p style="color: #8e9ba8; max-width: 300px;">
-      Вы вошли в аккаунт. При перезагрузке страницы вход и звёзды сохранятся.
-    </p>
-    <button type="button" class="test-gift-btn" onclick="spendInfiniteStars(500)">🎁 Отправить подарок за ⭐ 500</button>
-    <button type="button" class="logout-btn" onclick="handleLogout()">Выйти из аккаунта</button>
+  <div class="screen active" id="screenChats">
+    <div class="search-box"><input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск чатов" oninput="renderChats()"></div>
+    <div id="chatList"></div>
   </div>
 
-  <!-- Скрипт теперь внутри <body> и обёрнут в <script> -->
+  <div class="screen" id="screenContacts">
+    <div class="card-box">
+      <h3>Контакты</h3>
+      <button type="button" class="row-btn" onclick="createNewChat()">➕ Добавить контакт / чат</button>
+    </div>
+    <div id="contactsList"></div>
+  </div>
+
+  <div class="screen" id="screenSettings">
+    <div class="card-box">
+      <h3>Настройки</h3>
+      <p style="font-size:13px;color:#8e9ba8;margin-top:6px;">История переписки сохраняется автоматически.</p>
+      <button type="button" class="row-btn danger" onclick="clearAllHistory()">🗑 Очистить историю чатов</button>
+      <button type="button" class="row-btn danger" onclick="handleLogout()">🚪 Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screenProfile">
+    <div class="card-box" style="text-align:center;">
+      <div class="avatar" id="profAvatar" style="width:74px;height:74px;font-size:28px;margin:0 auto 12px;">U</div>
+      <h2 id="profName">Пользователь</h2>
+      <p id="profLogin" style="color:#5288c1;font-size:14px;margin:4px 0 12px;">+7 999 000-00-00</p>
+      <div class="stars-pill" style="display:inline-block;">Баланс: ⭐ ∞</div>
+    </div>
+  </div>
+
+  <div class="dialog-view" id="dialogView">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="icon-btn" onclick="closeChat()">←</button>
+        <strong id="dialogName">Чат</strong>
+      </div>
+      <button type="button" class="icon-btn" onclick="openGifts()">🎁</button>
+    </div>
+    <div class="messages-area" id="messagesArea"></div>
+    <div class="input-bar">
+      <button type="button" class="icon-btn" onclick="openGifts()">🎁</button>
+      <input type="text" class="msg-input" id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button type="button" class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <div class="gift-modal" id="giftModal" onclick="if(event.target===this)closeGifts()">
+    <div class="gift-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Отправить подарок (⭐ ∞)</strong>
+        <button type="button" class="icon-btn" onclick="closeGifts()">✕</button>
+      </div>
+      <div class="gift-grid" id="giftGrid"></div>
+    </div>
+  </div>
+
+  <nav class="tg-nav">
+    <button type="button" class="tg-tab active" onclick="switchTab(this,'screenChats','Чаты')"><span class="ico">💬</span><span>Чаты</span></button>
+    <button type="button" class="tg-tab" onclick="switchTab(this,'screenContacts','Контакты')"><span class="ico">👤</span><span>Контакты</span></button>
+    <button type="button" class="tg-tab" onclick="switchTab(this,'screenSettings','Настройки')"><span class="ico">⚙️</span><span>Настройки</span></button>
+    <button type="button" class="tg-tab" onclick="switchTab(this,'screenProfile','Профиль')"><span class="ico">🪪</span><span>Профиль</span></button>
+  </nav>
+
   <script>
-    let currentMode = 'phone';
+    let currentMode = 'phone', currentChatId = null;
+    const gifts = [['🧸','Мишка',15],['💝','Сердце',15],['🌹','Роза',25],['🎂','Торт',50],['🚀','Ракета',100],['💎','Алмаз',500]];
+    let chats = JSON.parse(localStorage.getItem('tg_chats_v1')) || [
+      { id: 'fav', name: 'Избранное', messages: [{ text: 'Заметки здесь не пропадут!', out: true, time: '08:00' }] },
+      { id: 'alim', name: 'Alim', messages: [{ text: 'Привет! Как мессенджер?', out: false, time: '08:01' }] }
+    ];
+    const saveChats = () => localStorage.setItem('tg_chats_v1', JSON.stringify(chats));
 
-    // Переключение между входом по телефону и Gmail
-    function switchAuthMode(mode) {
-      currentMode = mode;
-      const input = document.getElementById('userLoginInput');
-      document.getElementById('tabPhone').classList.toggle('active', mode === 'phone');
-      document.getElementById('tabGmail').classList.toggle('active', mode === 'gmail');
-
-      if (mode === 'phone') {
-        input.type = 'tel';
-        input.placeholder = '+7 (999) 000-00-00';
-        input.value = '';
-      } else {
-        input.type = 'email';
-        input.placeholder = 'example@gmail.com';
-        input.value = '';
-      }
+    function switchAuthMode(m) {
+      currentMode = m;
+      const inp = document.getElementById('userLoginInput');
+      document.getElementById('tabPhone').classList.toggle('active', m === 'phone');
+      document.getElementById('tabGmail').classList.toggle('active', m === 'gmail');
+      inp.type = m === 'phone' ? 'tel' : 'email';
+      inp.placeholder = m === 'phone' ? '+7 (999) 000-00-00' : 'example@gmail.com';
+      inp.value = '';
     }
-
-    // Автоматическая проверка сохранённого входа при открытии
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedUser = localStorage.getItem('messenger_user');
-      if (savedUser) {
-        const userData = JSON.parse(savedUser);
-        applyUserSession(userData);
-      }
-    });
-
-    // Обработка синей кнопки «Войти»
     function handleLogin() {
       const name = document.getElementById('userNameInput').value.trim() || 'Пользователь';
       const login = document.getElementById('userLoginInput').value.trim();
-      const remember = document.getElementById('rememberMe').checked;
-
-      if (!login) {
-        alert(currentMode === 'phone' ? 'Введите номер телефона!' : 'Введите ваш Gmail!');
-        return;
-      }
-
-      if (currentMode === 'gmail' && !login.includes('@')) {
-        alert('Укажите корректную почту @gmail.com');
-        return;
-      }
-
-      const userData = {
-        name: name,
-        login: login,
-        mode: currentMode,
-        stars: '∞'
-      };
-
-      if (remember) {
-        localStorage.setItem('messenger_user', JSON.stringify(userData));
-      }
-
-      applyUserSession(userData);
+      if (!login) return alert('Введите номер или Gmail!');
+      const user = { name, login };
+      if (document.getElementById('rememberMe').checked) localStorage.setItem('messenger_user', JSON.stringify(user));
+      applyUser(user);
     }
-
-    // Отображение данных пользователя и скрытие экрана входа
-    function applyUserSession(userData) {
-      document.getElementById('displayUserName').textContent = userData.name;
-      document.getElementById('displayUserLogin').textContent = userData.login;
-      document.getElementById('starBalance').textContent = '∞';
+    function applyUser(u) {
+      document.getElementById('profName').textContent = u.name;
+      document.getElementById('profLogin').textContent = u.login;
+      document.getElementById('profAvatar').textContent = u.name[0].toUpperCase();
       document.getElementById('authScreen').classList.add('hidden');
     }
-
-    // Списание звёзд при покупке подарка (остаётся ∞)
-    function spendInfiniteStars(price) {
-      document.getElementById('starBalance').textContent = '∞';
-      alert(`Отправлен 3D-подарок за ⭐ ${price}! Ваш баланс по-прежнему: ⭐ ∞`);
-    }
-
-    // Выход из аккаунта с очисткой памяти
     function handleLogout() {
       localStorage.removeItem('messenger_user');
       document.getElementById('authScreen').classList.remove('hidden');
     }
+    function switchTab(btn, id, title) {
+      document.querySelectorAll('.tg-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('headerTitle').textContent = title;
+    }
+    function renderChats() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('chatList'), contacts = document.getElementById('contactsList');
+      list.innerHTML = ''; contacts.innerHTML = '';
+      chats.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
+        const last = c.messages[c.messages.length - 1];
+        const html = `<div class="chat-item" onclick="openChat('${c.id}')"><div class="avatar">${c.name[0].toUpperCase()}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${c.name}</span><span class="chat-time">${last?last.time:''}</span></div><div class="chat-last">${last?last.text:'Нет сообщений'}</div></div></div>`;
+        list.innerHTML += html; contacts.innerHTML += html;
+      });
+    }
+    function createNewChat() {
+      const name = prompt('Имя нового чата:');
+      if (!name || !name.trim()) return;
+      const nc = { id: 'c_' + Date.now(), name: name.trim(), messages: [] };
+      chats.unshift(nc); saveChats(); renderChats(); openChat(nc.id);
+    }
+    function openChat(id) {
+      currentChatId = id;
+      const c = chats.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('dialogName').textContent = c.name;
+      document.getElementById('dialogView').classList.add('open');
+      renderMessages();
+    }
+    function closeChat() { document.getElementById('dialogView').classList.remove('open'); currentChatId = null; renderChats(); }
+    function renderMessages() {
+      const c = chats.find(x => x.id === currentChatId), area = document.getElementById('messagesArea');
+      area.innerHTML = c.messages.map(m => `<div class="${m.gift?'msg gift':(m.out?'msg out':'msg in')}">${m.text}<div class="msg-time">${m.time}</div></div>`).join('');
+      area.scrollTop = area.scrollHeight;
+    }
+    function sendMsg() {
+      const inp = document.getElementById('msgInput'), text = inp.value.trim();
+      if (!text || !currentChatId) return;
+      const c = chats.find(x => x.id === currentChatId);
+      c.messages.push({ text, out: true, time: new Date().toTimeString().slice(0,5) });
+      saveChats(); inp.value = ''; renderMessages();
+    }
+    function openGifts() {
+      document.getElementById('giftGrid').innerHTML = gifts.map(g => `<div class="gift-card" onclick="sendGift('${g[0]}','${g[1]}',${g[2]})"><div class="gift-emoji">${g[0]}</div><div style="font-size:13px">${g[1]}</div><div class="gift-price">⭐ ${g[2]}</div></div>`).join('');
+      document.getElementById('giftModal').classList.add('open');
+    }
+    function closeGifts() { document.getElementById('giftModal').classList.remove('open'); }
+    function sendGift(e, n, p) {
+      const c = chats.find(x => x.id === currentChatId);
+      c.messages.push({ text: `${e} Подарок «${n}» (⭐ ${p})`, out: true, gift: true, time: new Date().toTimeString().slice(0,5) });
+      saveChats(); closeGifts(); renderMessages();
+    }
+    function clearAllHistory() { if (confirm('Удалить все чаты?')) { localStorage.removeItem('tg_chats_v1'); location.reload(); } }
+    window.addEventListener('DOMContentLoaded', () => {
+      const u = localStorage.getItem('messenger_user');
+          if (u) applyUser(JSON.parse(u));
+      renderChats();
+    });
   </script>
 </body>
 </html>
